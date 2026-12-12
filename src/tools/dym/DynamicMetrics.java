@@ -16,10 +16,12 @@ import com.oracle.truffle.api.CompilerDirectives.CompilationFinal;
 import com.oracle.truffle.api.InstrumentInfo;
 import com.oracle.truffle.api.Truffle;
 import com.oracle.truffle.api.TruffleLanguage;
+import com.oracle.truffle.api.instrumentation.EventBinding;
 import com.oracle.truffle.api.instrumentation.EventContext;
 import com.oracle.truffle.api.instrumentation.ExecutionEventNode;
 import com.oracle.truffle.api.instrumentation.ExecutionEventNodeFactory;
 import com.oracle.truffle.api.instrumentation.InstrumentableNode;
+import com.oracle.truffle.api.instrumentation.InstrumentableNode.WrapperNode;
 import com.oracle.truffle.api.instrumentation.Instrumenter;
 import com.oracle.truffle.api.instrumentation.SourceSectionFilter;
 import com.oracle.truffle.api.instrumentation.SourceSectionFilter.Builder;
@@ -223,7 +225,7 @@ public class DynamicMetrics extends TruffleInstrument {
     assert methodStackDepth >= 0;
   }
 
-  private <N extends ExecutionEventNode, PRO extends Counter> ExecutionEventNodeFactory addInstrumentation(
+  private <N extends ExecutionEventNode, PRO extends Counter> EventBinding<ExecutionEventNodeFactory> addInstrumentation(
       final Instrumenter instrumenter,
       final Map<SourceSection, PRO> storageMap,
       final Class<?>[] tagsIs,
@@ -243,8 +245,7 @@ public class DynamicMetrics extends TruffleInstrument {
       return nodeCtor.apply(p);
     };
 
-    instrumenter.attachExecutionEventFactory(filters.build(), factory);
-    return factory;
+    return instrumenter.attachExecutionEventFactory(filters.build(), factory);
   }
 
   private void addRootTagInstrumentation(final Instrumenter instrumenter) {
@@ -274,7 +275,7 @@ public class DynamicMetrics extends TruffleInstrument {
     throw new NotYetImplementedException();
   }
 
-  private ExecutionEventNodeFactory addOperationInstrumentation(
+  private EventBinding<ExecutionEventNodeFactory> addOperationInstrumentation(
       final Instrumenter instrumenter) {
     Builder filters = SourceSectionFilter.newBuilder();
     filters.tagIs(ComplexPrimitiveOperation.class, BasicPrimitiveOperation.class);
@@ -291,20 +292,28 @@ public class DynamicMetrics extends TruffleInstrument {
       return new OperationProfilingNode(p, ctx);
     };
 
-    instrumenter.attachExecutionEventFactory(filters.build(), primExpFactory);
-    return primExpFactory;
+    return instrumenter.attachExecutionEventFactory(filters.build(), primExpFactory);
+  }
+
+  public static ExecutionEventNode findDirectParentEventNode(final Instrumenter instrumenter,
+      final EventContext context, final EventBinding<ExecutionEventNodeFactory> binding) {
+    Node parent = context.getInstrumentedNode().getParent();
+    if (parent instanceof WrapperNode) {
+      parent = parent.getParent();
+    }
+    return parent == null ? null : instrumenter.lookupExecutionEventNode(parent, binding);
   }
 
   private void addSubexpressionInstrumentation(final Instrumenter instrumenter,
-      final ExecutionEventNodeFactory factory) {
+      final EventBinding<ExecutionEventNodeFactory> binding) {
     Builder filters = SourceSectionFilter.newBuilder();
     filters.tagIs(ArgumentExpr.class);
 
     instrumenter.attachExecutionEventFactory(filters.build(), (final EventContext ctx) -> {
-      ExecutionEventNode parent = ctx.findDirectParentEventNode(factory);
+      ExecutionEventNode parent = findDirectParentEventNode(instrumenter, ctx, binding);
 
       if (parent == null) {
-        return new LateReportResultNode(ctx, factory);
+        return new LateReportResultNode(instrumenter, ctx, binding);
       }
 
       OperationProfilingNode p = (OperationProfilingNode) parent;
@@ -314,12 +323,12 @@ public class DynamicMetrics extends TruffleInstrument {
   }
 
   private void addReceiverInstrumentation(final Instrumenter instrumenter,
-      final ExecutionEventNodeFactory virtInvokeFactory) {
+      final EventBinding<ExecutionEventNodeFactory> virtInvokeBinding) {
     Builder filters = SourceSectionFilter.newBuilder();
     filters.tagIs(VirtualInvokeReceiver.class);
 
     instrumenter.attachExecutionEventFactory(filters.build(), (final EventContext ctx) -> {
-      ExecutionEventNode parent = ctx.findDirectParentEventNode(virtInvokeFactory);
+      ExecutionEventNode parent = findDirectParentEventNode(instrumenter, ctx, virtInvokeBinding);
 
       @SuppressWarnings("unchecked")
       CountingNode<CallsiteProfile> p = (CountingNode<CallsiteProfile>) parent;
@@ -328,7 +337,7 @@ public class DynamicMetrics extends TruffleInstrument {
     });
   }
 
-  private ExecutionEventNodeFactory addVirtualInvokeInstrumentation(
+  private EventBinding<ExecutionEventNodeFactory> addVirtualInvokeInstrumentation(
       final Instrumenter instrumenter) {
     Builder filters = SourceSectionFilter.newBuilder();
     filters.tagIs(VirtualInvoke.class);
@@ -340,8 +349,7 @@ public class DynamicMetrics extends TruffleInstrument {
       return new CountingNode<CallsiteProfile>(profile);
     };
 
-    instrumenter.attachExecutionEventFactory(filters.build(), factory);
-    return factory;
+    return instrumenter.attachExecutionEventFactory(filters.build(), factory);
   }
 
   private void addClosureApplicationInstrumentation(final Instrumenter instrumenter) {
@@ -367,9 +375,9 @@ public class DynamicMetrics extends TruffleInstrument {
 
     addRootTagInstrumentation(instrumenter);
 
-    ExecutionEventNodeFactory virtInvokeFactory =
+    EventBinding<ExecutionEventNodeFactory> virtInvokeBinding =
         addVirtualInvokeInstrumentation(instrumenter);
-    addReceiverInstrumentation(instrumenter, virtInvokeFactory);
+    addReceiverInstrumentation(instrumenter, virtInvokeBinding);
 
     addClosureApplicationInstrumentation(instrumenter);
 
@@ -384,8 +392,8 @@ public class DynamicMetrics extends TruffleInstrument {
         new Class<?>[] {LiteralTag.class}, NO_TAGS,
         Counter::new, CountingNode<Counter>::new);
 
-    ExecutionEventNodeFactory opInstrumentFact = addOperationInstrumentation(instrumenter);
-    addSubexpressionInstrumentation(instrumenter, opInstrumentFact);
+    EventBinding<ExecutionEventNodeFactory> operationBinding = addOperationInstrumentation(instrumenter);
+    addSubexpressionInstrumentation(instrumenter, operationBinding);
 
     addInstrumentation(instrumenter, fieldReadProfiles,
         new Class<?>[] {FieldRead.class}, NO_TAGS,
@@ -409,12 +417,12 @@ public class DynamicMetrics extends TruffleInstrument {
         new Class<?>[] {ControlFlowCondition.class}, NO_TAGS,
         BranchProfile::new, ControlFlowProfileNode::new);
 
-    ExecutionEventNodeFactory loopProfileFactory =
+    EventBinding<ExecutionEventNodeFactory> loopProfileBinding =
         addInstrumentation(instrumenter, loopProfiles,
             new Class<?>[] {LoopNode.class}, NO_TAGS,
             LoopProfile::new, LoopProfilingNode::new);
 
-    addLoopBodyInstrumentation(instrumenter, loopProfileFactory);
+    addLoopBodyInstrumentation(instrumenter, loopProfileBinding);
 
     // Instrumentation for Actor Constructs
     addInstrumentation(instrumenter, actorCreationProfile,
@@ -435,12 +443,12 @@ public class DynamicMetrics extends TruffleInstrument {
 
   private void addLoopBodyInstrumentation(
       final Instrumenter instrumenter,
-      final ExecutionEventNodeFactory loopProfileFactory) {
+      final EventBinding<ExecutionEventNodeFactory> loopProfileBinding) {
     Builder filters = SourceSectionFilter.newBuilder();
     filters.tagIs(LoopBody.class);
 
     instrumenter.attachExecutionEventFactory(filters.build(), (final EventContext ctx) -> {
-      ExecutionEventNode parent = ctx.findDirectParentEventNode(loopProfileFactory);
+      ExecutionEventNode parent = findDirectParentEventNode(instrumenter, ctx, loopProfileBinding);
       assert parent != null
           : "Direct parent does not seem to be set up properly with event node and/or wrapping";
       LoopProfilingNode p = (LoopProfilingNode) parent;

@@ -2,9 +2,13 @@ package tools.dym.nodes;
 
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.frame.VirtualFrame;
+import com.oracle.truffle.api.instrumentation.EventBinding;
 import com.oracle.truffle.api.instrumentation.EventContext;
 import com.oracle.truffle.api.instrumentation.ExecutionEventNode;
 import com.oracle.truffle.api.instrumentation.ExecutionEventNodeFactory;
+import com.oracle.truffle.api.instrumentation.Instrumenter;
+
+import tools.dym.DynamicMetrics;
 
 
 /**
@@ -12,17 +16,19 @@ import com.oracle.truffle.api.instrumentation.ExecutionEventNodeFactory;
  * the other relevant nodes are already available then.
  */
 public class LateReportResultNode extends ExecutionEventNode {
-  private final EventContext              ctx;
-  private final ExecutionEventNodeFactory factory;
+  private final Instrumenter instrumenter;
+  private final EventContext ctx;
+  private final EventBinding<ExecutionEventNodeFactory> binding;
 
-  public LateReportResultNode(final EventContext ctx,
-      final ExecutionEventNodeFactory factory) {
+  public LateReportResultNode(final Instrumenter instrumenter, final EventContext ctx,
+      final EventBinding<ExecutionEventNodeFactory> binding) {
+    this.instrumenter = instrumenter;
     this.ctx = ctx;
-    this.factory = factory;
+    this.binding = binding;
   }
 
   private ExecutionEventNode specialize() {
-    ExecutionEventNode parent = ctx.findDirectParentEventNode(factory);
+    ExecutionEventNode parent = DynamicMetrics.findDirectParentEventNode(instrumenter, ctx, binding);
 
     if (parent == null) {
       return this;

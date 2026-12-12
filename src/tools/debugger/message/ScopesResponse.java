@@ -4,9 +4,12 @@ import java.util.ArrayList;
 
 import com.oracle.truffle.api.debug.DebugStackFrame;
 import com.oracle.truffle.api.frame.Frame;
+import com.oracle.truffle.api.frame.FrameInstance.FrameAccess;
 import com.oracle.truffle.api.frame.MaterializedFrame;
+import com.oracle.truffle.api.nodes.Node;
 import com.oracle.truffle.api.nodes.RootNode;
 
+import som.interpreter.SomLanguage;
 import som.interpreter.LexicalScope.MethodScope;
 import som.interpreter.Method;
 import som.interpreter.Primitive;
@@ -70,9 +73,10 @@ public final class ScopesResponse extends Response {
       final int requestId) {
     DebugStackFrame frame = suspension.getFrame(globalFrameId);
     ArrayList<Scope> scopes = new ArrayList<>(SMALL_INITIAL_SIZE);
-    Frame actualFrame = frame.getFrame();
+    Frame actualFrame = frame.getRawFrame(SomLanguage.class, FrameAccess.MATERIALIZE);
 
-    RootNode invokable = frame.getRootNode();
+    Node node = frame.getRawNode(SomLanguage.class);
+    RootNode invokable = node == null ? null : node.getRootNode();
     if (invokable instanceof Method) {
       Method m = (Method) invokable;
       MethodScope scope = m.getLexicalScope();

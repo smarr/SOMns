@@ -3,8 +3,11 @@ package tools.debugger.message;
 import java.util.ArrayList;
 
 import com.oracle.truffle.api.debug.DebugStackFrame;
+import com.oracle.truffle.api.nodes.Node;
+import com.oracle.truffle.api.nodes.RootNode;
 import com.oracle.truffle.api.source.SourceSection;
 
+import som.interpreter.SomLanguage;
 import som.interpreter.actors.Actor.ExecutorRootNode;
 import som.interpreter.actors.ReceivedRootNode;
 import tools.TraceData;
@@ -94,12 +97,12 @@ public final class StackTraceResponse extends Response {
     int size = frames.size();
 
     // Actor-specific infrastructure, to be skipped from stack traces
-    if (frames.get(size - 1).getRootNode() instanceof ExecutorRootNode) {
+    if (getRootNode(frames.get(size - 1)) instanceof ExecutorRootNode) {
       skip += 1;
     }
 
     // Actor-specific infrastructure, to be skipped from stack traces
-    if (size >= 2 && frames.get(size - 2).getRootNode() instanceof ReceivedRootNode) {
+    if (size >= 2 && getRootNode(frames.get(size - 2)) instanceof ReceivedRootNode) {
       skip += 1;
     }
 
@@ -126,8 +129,7 @@ public final class StackTraceResponse extends Response {
 
     for (int i = 0; i < numFrames; i += 1) {
       int frameId = i + skipFrames;
-      assert !(frames.get(
-          frameId).getRootNode() instanceof ReceivedRootNode)
+      assert !(getRootNode(frames.get(frameId)) instanceof ReceivedRootNode)
           : "This should have been skipped in the code above";
       StackFrame f = createFrame(suspension, frameId, frames.get(frameId));
       arr[i] = f;
@@ -172,4 +174,9 @@ public final class StackTraceResponse extends Response {
     }
     return new StackFrame(id, name, sourceUri, line, column, endLine, endColumn, length);
   }
+  private static RootNode getRootNode(final DebugStackFrame frame) {
+    Node node = frame.getRawNode(SomLanguage.class);
+    return node == null ? null : node.getRootNode();
+  }
+
 }

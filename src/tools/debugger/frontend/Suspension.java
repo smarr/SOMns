@@ -6,6 +6,9 @@ import java.util.concurrent.ArrayBlockingQueue;
 import com.oracle.truffle.api.debug.DebugStackFrame;
 import com.oracle.truffle.api.debug.SuspendedEvent;
 import com.oracle.truffle.api.frame.Frame;
+import com.oracle.truffle.api.nodes.Node;
+
+import som.interpreter.SomLanguage;
 
 import som.interpreter.LexicalScope.MethodScope;
 import som.interpreter.actors.Actor;
@@ -78,10 +81,11 @@ public class Suspension {
    */
   public synchronized int getFrameSkipCount() {
     int skipFrames = 0;
-    if (suspendedEvent.getNode() instanceof HaltPrim) {
+    Node node = suspendedEvent.getTopStackFrame().getRawNode(SomLanguage.class);
+    if (node instanceof HaltPrim) {
       return Suspension.FRAMES_SKIPPED_FOR_HALT;
-    } else if (suspendedEvent.getNode() instanceof SuspendExecutionNode) {
-      skipFrames = ((SuspendExecutionNode) suspendedEvent.getNode()).getSkipFrames();
+    } else if (node instanceof SuspendExecutionNode) {
+      skipFrames = ((SuspendExecutionNode) node).getSkipFrames();
     }
     return skipFrames;
   }
