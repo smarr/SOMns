@@ -19,7 +19,6 @@ kernel:           ${kernel}</echo>
     <property name="src.dir"     location="src"/>
     <property name="src_gen.dir" location="src_gen"/>
     <property name="lib.dir"     location="libs" />
-    <property name="bd.dir"      location="${lib.dir}/black-diamonds/" />
     <property name="unit.dir"    location="tests/java" />
     <property name="kompos.dir"  location="tools/kompos" />
     <property name="corelib.dir" location="core-lib" />
@@ -59,7 +58,6 @@ kernel:           ${kernel}</echo>
 
     <path id="common.cp">
         <pathelement location="${classes.dir}" />
-        <pathelement location="${bd.dir}/build/classes" />
         <pathelement location="${lib.dir}/Java-WebSocket-1.5.1.jar"/>
         <pathelement location="${lib.dir}/somns-deps.jar" />
         <pathelement location="${lib.dir}/affinity.jar" />
@@ -126,7 +124,6 @@ kernel:           ${kernel}</echo>
 
         <delete dir="${kompos.dir}/out"/>
         <delete dir="${kompos.dir}/node_modules"/>
-        <ant dir="${bd.dir}" useNativeBasedir="true" target="clean" inheritAll="false"/>
     </target>
 
     <target name="truffle-submodule"
@@ -156,16 +153,6 @@ kernel:           ${kernel}</echo>
             <env key="EXCLUDE_COMPONENTS" value="svmag,nju,nic,ni,nil,ins,dap,lsp,insight,insightheap,vvm" />
             <arg line="build"/>
         </exec>
-    </target>
-
-    <target name="bd-libs"> <!-- implicit dependency on truffle-libs/libgraal-jdk -->
-        <ant dir="${bd.dir}" useNativeBasedir="true" target="libs-junit" inheritAll="false">
-        </ant>
-        <ant dir="${bd.dir}" useNativeBasedir="true" target="compile-nodeps" inheritAll="false">
-            <property name="sdk.build"   value="${sdk.build}" />
-            <property name="truffle.dir" value="${truffle.dir}" />
-            <property name="truffle.build" value="${truffle.build}" />
-        </ant>
     </target>
 
     <target name="ideinit" depends="source">
@@ -220,7 +207,7 @@ kernel:           ${kernel}</echo>
             dest="${lib.dir}/jna.jar" />
     </target>
 
-    <target name="libs" depends="som-libs,bd-libs" unless="skip.libs" />
+    <target name="libs" depends="som-libs" unless="skip.libs" />
 
     <target name="source" description="Download Source Jars for development">
         <get src="${lib.url}/somns-deps-source-${somns-deps.version}.jar"
@@ -350,7 +337,9 @@ kernel:           ${kernel}</echo>
     </target>
 
     <target name="jar" depends="truffle-libs,compile-core" description="Package as JAR">
-        <jar destfile="${build.dir}/som.jar" basedir="${classes.dir}"></jar>
+        <jar destfile="${build.dir}/som.jar" basedir="${classes.dir}">
+            <zipfileset file="src/bd/LICENSE" fullpath="META-INF/LICENSE-BlackDiamonds" />
+        </jar>
     </target>
 
     <target name="unit-tests" depends="truffle-libs,compile-core,jacoco-lib,run-unit-tests" description="Execute tests">
@@ -473,11 +462,9 @@ kernel:           ${kernel}</echo>
         <structure name="SOMns coverage">
           <classfiles>
             <fileset dir="${classes.dir}"/>
-            <fileset dir="${bd.dir}/build/classes"/>
           </classfiles>
           <sourcefiles encoding="UTF-8">
             <fileset dir="src"/>
-            <fileset dir="${bd.dir}/src"/>
           </sourcefiles>
         </structure>
 
