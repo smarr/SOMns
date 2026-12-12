@@ -110,8 +110,8 @@ export function expectStops(actual?: Stop[], expected?: Stop[]) {
     }
   }
 
-  const e = expectedCopy.filter(v => { return v !== undefined });
-  const c = copy.filter(v => { return v !== undefined });
+  const e = expectedCopy.filter(v => { return v !== undefined; });
+  const c = copy.filter(v => { return v !== undefined; });
   expect(c).to.deep.equal(e);
   expect(c).to.be.empty;
 }

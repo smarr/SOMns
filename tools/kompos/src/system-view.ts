@@ -27,8 +27,8 @@ export function getLightTangoColor(actType: ActivityType, actId: number) {
 }
 
 function drawEdgesWithPaddingFromCenter(d: EntityLink) {
-  const target = <EntityNode> d.target;
-  const source = <EntityNode> d.source;
+  const target = <EntityNode>d.target;
+  const source = <EntityNode>d.source;
   const deltaX = target.x - source.x,
     deltaY = target.y - source.y,
     dist = Math.sqrt(deltaX * deltaX + deltaY * deltaY),
@@ -105,7 +105,7 @@ export class SystemView {
     this.passiveEntities = this.data.getEntityNodes();
     this.links = this.data.getLinks();
 
-    const allEntities = this.activities.concat(<any[]> this.passiveEntities);
+    const allEntities = this.activities.concat(<any[]>this.passiveEntities);
 
     // init D3 force layout
     this.forceLayout = d3.layout.force()
@@ -132,7 +132,7 @@ export class SystemView {
   }
 
   private zoomed() {
-    const zoomEvt: d3.ZoomEvent = <d3.ZoomEvent> d3.event;
+    const zoomEvt: d3.ZoomEvent = <d3.ZoomEvent>d3.event;
     this.zoomScale = zoomEvt.scale;
     this.zoomTransl = zoomEvt.translate;
 

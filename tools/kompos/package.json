@@ -15,31 +15,34 @@
     "url": "https://github.com/smarr/SOMns.git"
   },
   "engines": {
-    "node": "13.11.1"
+    "node": "^24.0.0"
   },
   "dependencies": {
-    "bootstrap": "4.4.1",
-    "popper.js": "1.16.1",
+    "bootstrap": "4.6.2",
     "d3": "^3.5.17",
     "font-awesome": "4.7.0",
-    "jquery": "3.5.0",
+    "jquery": "3.8.0",
     "node-define": "0.1.1",
-    "requirejs": "2.3.6",
-    "ws": "7.2.3",
+    "popper.js": "1.16.1",
+    "requirejs": "2.3.8",
+    "ws": "8.23.2",
     "zenscroll": "4.0.2"
   },
   "devDependencies": {
-    "@types/bootstrap": "4.3.2",
-    "@types/chai": "4.2.11",
+    "@stylistic/eslint-plugin": "6.1.0",
+    "@types/bootstrap": "4.6.6",
+    "@types/chai": "4.3.20",
     "@types/d3": "3.5.36",
-    "@types/jquery": "3.3.34",
-    "@types/mocha": "5.2.7",
-    "@types/node": "13.11.1",
-    "@types/ws": "7.2.4",
-    "chai": "4.2.0",
-    "mocha": "7.1.1",
-    "tslint": "6.1.1",
-    "typescript": "3.8.3",
+    "@types/jquery": "3.5.34",
+    "@types/mocha": "10.0.10",
+    "@types/node": "24.19.5",
+    "@types/ws": "8.18.2",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@typescript-eslint/parser": "8.75.0",
+    "chai": "4.5.0",
+    "eslint": "10.17.0",
+    "mocha": "12.0.3",
+    "typescript": "5.9.3",
     "typescript-formatter": "7.2.2"
   },
   "scripts": {
@@ -49,8 +52,14 @@
     "format": "node ./node_modules/typescript-formatter/bin/tsfmt -r",
     "verifyformat": "node ./node_modules/typescript-formatter/bin/tsfmt --verify",
     "verify": "npm run lint && npm run verifyformat",
-    "lint": "node_modules/tslint/bin/tslint -c tslint.json --project tsconfig.json",
+    "lint": "eslint src tests",
     "watch": "node ./node_modules/typescript/bin/tsc -w",
     "test": "node ./node_modules/mocha/bin/mocha -r node-define -t 10000 -u bdd ./out/tests/"
+  },
+  "overrides": {
+    "mocha": {
+      "glob": "15.0.3",
+      "minimatch": "11.0.12"
+    }
   }
 }

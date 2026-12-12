@@ -147,7 +147,7 @@ export abstract class PassiveEntityNode extends EntityNode {
 
 function getPassiveEntityLocationId(pe: PassiveEntity): string {
   const ss = pe.origin;
-  return ss.uri + ":" + ss.startLine + ":" + ss.startColumn + ":" + ss.charLength
+  return ss.uri + ":" + ss.startLine + ":" + ss.startColumn + ":" + ss.charLength;
 }
 
 export class PassiveEntityNodeImpl extends PassiveEntityNode {
@@ -334,9 +334,9 @@ export class SystemViewData {
   private getNode(type: EntityRefType, entity: number | Activity | DynamicScope | PassiveEntity) {
     switch (type) {
       case EntityRefType.Activity:
-        return this.activities[(<Activity> entity).id];
+        return this.activities[(<Activity>entity).id];
       case EntityRefType.PassiveEntity:
-        return this.passiveEntities[(<PassiveEntity> entity).id];
+        return this.passiveEntities[(<PassiveEntity>entity).id];
     }
   }
 
@@ -417,20 +417,20 @@ export class SystemViewData {
         let sender;
         switch (source.getEntityType()) {
           case EntityRefType.Activity:
-            sender = this.getActivityGroupOrActivity((<ActivityNodeImpl> source).activity.id);
+            sender = this.getActivityGroupOrActivity((<ActivityNodeImpl>source).activity.id);
             break;
           case EntityRefType.PassiveEntity:
-            sender = this.getPassiveGroupOrEntity((<PassiveEntityNodeImpl> source).entity.id);
+            sender = this.getPassiveGroupOrEntity((<PassiveEntityNodeImpl>source).entity.id);
             break;
         }
 
         let receiver;
         switch (target.getEntityType()) {
           case EntityRefType.Activity:
-            receiver = this.getActivityGroupOrActivity((<ActivityNodeImpl> target).activity.id);
+            receiver = this.getActivityGroupOrActivity((<ActivityNodeImpl>target).activity.id);
             break;
           case EntityRefType.PassiveEntity:
-            receiver = this.getPassiveGroupOrEntity((<PassiveEntityNodeImpl> target).entity.id);
+            receiver = this.getPassiveGroupOrEntity((<PassiveEntityNodeImpl>target).entity.id);
             break;
         }
 

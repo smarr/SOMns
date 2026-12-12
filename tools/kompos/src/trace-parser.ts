@@ -135,7 +135,7 @@ export class TraceParser {
     const sourceSection = this.readSourceSection(data, i + 11);
 
     this.execData.addRawActivity(new RawActivity(
-      <ActivityType> this.typeCreation[marker], activityId, symbolId,
+      <ActivityType>this.typeCreation[marker], activityId, symbolId,
       sourceSection, currentActivityId, currentScopeId));
 
     return i + RECORD_SIZE.ActivityCreation;
@@ -148,7 +148,7 @@ export class TraceParser {
     const source = this.readSourceSection(data, i + 9);
 
     this.execData.addRawScope(new RawScope(
-      <DynamicScopeType> this.typeCreation[marker], id, source,
+      <DynamicScopeType>this.typeCreation[marker], id, source,
       currentActivityId, currentScopeId));
 
     return i + RECORD_SIZE.DynamicScopeStart;
@@ -161,7 +161,7 @@ export class TraceParser {
     const source = this.readSourceSection(data, i + 9);
 
     this.execData.addRawPassiveEntity(new RawPassiveEntity(
-      <PassiveEntityType> this.typeCreation[marker], id, source,
+      <PassiveEntityType>this.typeCreation[marker], id, source,
       currentActivityId, currentScopeId));
 
     return i + RECORD_SIZE.PassiveEntityCreation;

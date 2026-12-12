@@ -68,7 +68,7 @@ export class Debugger {
     for (let meth of s.methods) {
       let ssId = getSectionId(sId, meth.sourceSection);
       if (!(ssId in this.sections)) {
-        this.sections[ssId] = <any> meth.sourceSection;
+        this.sections[ssId] = <any>meth.sourceSection;
       }
     }
   }

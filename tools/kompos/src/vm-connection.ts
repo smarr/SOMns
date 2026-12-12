@@ -39,11 +39,11 @@ export class VmConnection {
 
     console.assert(this.traceDataSocket === null || this.traceDataSocket.readyState === WebSocket.CLOSED);
     this.traceDataSocket = new WebSocket(LOCAL_WS_URL + ":" + tracePort);
-    (<any> this.traceDataSocket).binaryType = "arraybuffer"; // workaround, typescript doesn't recognize this property
+    this.traceDataSocket.binaryType = "arraybuffer";
 
     const controller = this.controller;
     this.traceDataSocket.onmessage = function(e) {
-      const data: DataView = new DataView(<ArrayBuffer> e.data);
+      const data: DataView = new DataView(<ArrayBuffer>e.data);
       controller.onTracingData(data);
     };
   }
@@ -82,7 +82,7 @@ export class VmConnection {
     this.socket.onmessage = (e) => {
       if (!ctrl) { return; }
 
-      const data: Message = JSON.parse(<string> e.data);
+      const data: Message = JSON.parse(<string>e.data);
 
       switch (data.type) {
         case "source":
@@ -119,16 +119,12 @@ export class VmConnection {
   }
 
   public disconnect() {
-    if (this.socket) {
-      try {
-        this.socket.terminate();
-      } catch (_) { }
-    }
-
-    if (this.traceDataSocket) {
-      try {
-        this.traceDataSocket.terminate();
-      } catch (_) { }
+    for (const socket of [this.socket, this.traceDataSocket]) {
+      if (socket) {
+        // Closing during the handshake reports an error in Node's WebSocket client.
+        socket.onerror = () => { };
+        socket.close();
+      }
     }
   }
 

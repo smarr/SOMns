@@ -16,8 +16,8 @@ import { ActivityNode } from "./system-view-data";
 import { KomposMetaModel } from "./meta-model";
 import { ProcessView } from "./process-view";
 
-declare var ctrl: Controller;
-declare var zenscroll: any;
+declare let ctrl: Controller;
+declare let zenscroll: any;
 
 const ENT_ID_PREFIX = "e";
 const ENT_VIZ_PREFIX = "EV";
@@ -264,7 +264,7 @@ function arrayToString(arr: any[][]) {
 function nodeFromTemplate(tplId: string) {
   const tpl = document.getElementById(tplId);
   console.assert(tpl, "nodeFromTemplate failed for: " + tplId);
-  const result = <HTMLElement> tpl.cloneNode(true);
+  const result = <HTMLElement>tpl.cloneNode(true);
   result.removeAttribute("id");
   return result;
 }
@@ -523,7 +523,7 @@ export class View {
       const menu = nodeFromTemplate("bp-menu");
       const bpTypes = typesPerTag[tag];
 
-      for (const bpT of <BreakpointType[]> bpTypes) {
+      for (const bpT of <BreakpointType[]>bpTypes) {
         // assemble menu
         const bpBtn = nodeFromTemplate("bp-menu-btn");
         $(bpBtn).addClass(bpT.name);
@@ -705,7 +705,7 @@ export class View {
         $(this).tab("show");
         const ssId = getSectionIdFromFrame(sourceId, frame);
         that.highlightProgramPosition(sourceId, activity, ssId);
-      })
+      });
     }
 
     const name = $(entry).find(".trace-method-name");

@@ -123,9 +123,9 @@ export class UiController extends Controller {
     const bps = this.dbg.getEnabledBreakpointsForSource(sourceUri);
     for (const bp of bps) {
       if (bp.data.type === "LineBreakpoint") {
-        this.view.updateLineBreakpoint(<LineBreakpoint> bp);
+        this.view.updateLineBreakpoint(<LineBreakpoint>bp);
       } else {
-        this.view.updateSectionBreakpoint(<SectionBreakpoint> bp);
+        this.view.updateSectionBreakpoint(<SectionBreakpoint>bp);
       }
     }
   }
@@ -236,13 +236,13 @@ export class UiController extends Controller {
 
   public onToggleLineBreakpoint(line: number, clickedSpan: Element) {
     dbgLog("updateBreakpoint");
-    const parent = <Element> clickedSpan.parentNode.parentNode;
+    const parent = <Element>clickedSpan.parentNode.parentNode;
     const sourceId = getSourceIdFrom(parent.id);
     const source = this.dbg.getSource(sourceId);
     const breakpoint = this.toggleBreakpoint(line, source,
       function() { return createLineBreakpoint(source, sourceId, line); });
 
-    this.view.updateLineBreakpoint(<LineBreakpoint> breakpoint);
+    this.view.updateLineBreakpoint(<LineBreakpoint>breakpoint);
   }
 
   public onToggleSectionBreakpoint(sectionId: string, type: string) {
@@ -256,7 +256,7 @@ export class UiController extends Controller {
         return createSectionBreakpoint(source, sourceSection, sectionId, type);
       });
 
-    this.view.updateSectionBreakpoint(<SectionBreakpoint> breakpoint);
+    this.view.updateSectionBreakpoint(<SectionBreakpoint>breakpoint);
   }
 
   public step(actId: string, step: string) {

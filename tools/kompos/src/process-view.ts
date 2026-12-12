@@ -264,7 +264,7 @@ class TurnNode {
         ProcessView.changeHighlight(turn);
       });
 
-    /*add popover, a on hover/click menu with the name of the message causing
+    /* add popover, a on hover/click menu with the name of the message causing
       the turn and two buttons
         one to do minimal restore
         one to do full restore
@@ -524,7 +524,7 @@ export class ProcessView {
       }
 
       const senderActor = this.actors[msg.creationActivity.id];
-      const targetActor = this.actors[(<Activity> msg.target).id];
+      const targetActor = this.actors[(<Activity>msg.target).id];
 
       new Message(senderActor, targetActor, msg, senderActor.getLastTurn());
     }

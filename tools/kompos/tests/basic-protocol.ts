@@ -279,7 +279,7 @@ describe("Basic Protocol", function() {
           afterEach(function() {
             if (this.currentTest.state === "failed") {
               console.log("Failed test: " + suiteName);
-              console.log("To reproduce the issue:")
+              console.log("To reproduce the issue:");
               console.log("\tcmd: " + getCmd());
               console.log("\tbp: " + JSON.stringify(testDesc.breakpoint));
             }

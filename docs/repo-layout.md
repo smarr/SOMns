@@ -98,5 +98,5 @@ used to interface with the Java backend.
 
 |- tests                 # Tests debugger interaction with SOMns, including some SOMns integration tests
 |- tsconfig.json         # TypeScript config
-|- tslint.json           # TypeScript lint settings
+|- eslint.config.mjs     # TypeScript lint settings
 ```

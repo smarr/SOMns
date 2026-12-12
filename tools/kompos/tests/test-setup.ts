@@ -18,8 +18,8 @@ const SOM_BASEPATH = "../../";
 export const SOM = SOM_BASEPATH + "som";
 export const PING_PONG_FILE = resolve("tests/pingpong.ns");
 export const PING_PONG_URI = "file:" + PING_PONG_FILE;
-export const ACTOR_FILE = resolve("tests/actor.ns")
-export const ACTOR2_FILE = resolve("tests/actor2.ns")
+export const ACTOR_FILE = resolve("tests/actor.ns");
+export const ACTOR2_FILE = resolve("tests/actor2.ns");
 export const ACTOR_URI = "file:" + ACTOR_FILE;
 export const ACTOR2_URI = "file:" + ACTOR2_FILE;
 
@@ -157,7 +157,7 @@ export class TestConnection extends VmConnection {
     return promise;
   }
 
-  public close(done: MochaDone) {
+  public close(done: Mocha.Done) {
     if (!this.closed) {
       this.closed = true;
       this.disconnect();
@@ -184,7 +184,7 @@ export class ControllerWithInitialBreakpoints extends Controller {
 
 export function execSom(extraArgs: string[]): SpawnSyncReturns<string> {
   const args = ["-G", "-t1", "-dnu", "tests/pingpong.ns"].concat(extraArgs);
-  return spawnSync(SOM, args);
+  return spawnSync(SOM, args, { encoding: "utf8" });
 }
 
 export class HandleStoppedAndGetStackTrace extends ControllerWithInitialBreakpoints {
@@ -218,7 +218,7 @@ export class HandleStoppedAndGetStackTrace extends ControllerWithInitialBreakpoi
     // don't need more than a dummy activity at the moment, just id is enough
     const activity: Activity = {
       id: msg.activityId, completed: false,
-      name: "dummy", type: <number> ActivityId.ACTOR, creationScope: null,
+      name: "dummy", type: <number>ActivityId.ACTOR, creationScope: null,
       creationActivity: null, running: false
     };
     this.stoppedActivities[this.numStopped] = activity;
@@ -290,7 +290,7 @@ export class TestController extends ControllerWithInitialBreakpoints {
 
     const act: Activity = {
       id: actId, completed: false,
-      name: "dummy", type: <number> ActivityId.ACTOR, creationScope: null,
+      name: "dummy", type: <number>ActivityId.ACTOR, creationScope: null,
       creationActivity: null, running: false
     };
     this.vmConnection.sendDebuggerAction(type, act);
