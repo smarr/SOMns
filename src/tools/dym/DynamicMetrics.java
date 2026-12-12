@@ -21,7 +21,6 @@ import com.oracle.truffle.api.instrumentation.EventContext;
 import com.oracle.truffle.api.instrumentation.ExecutionEventNode;
 import com.oracle.truffle.api.instrumentation.ExecutionEventNodeFactory;
 import com.oracle.truffle.api.instrumentation.InstrumentableNode;
-import com.oracle.truffle.api.instrumentation.InstrumentableNode.WrapperNode;
 import com.oracle.truffle.api.instrumentation.Instrumenter;
 import com.oracle.truffle.api.instrumentation.SourceSectionFilter;
 import com.oracle.truffle.api.instrumentation.SourceSectionFilter.Builder;
@@ -40,6 +39,7 @@ import som.compiler.MixinDefinition;
 import som.compiler.MixinDefinition.SlotDefinition;
 import som.compiler.Variable;
 import som.interpreter.Invokable;
+import som.interpreter.nodes.SOMNode;
 import som.vm.NotYetImplementedException;
 import som.vm.VmSettings;
 import som.vmobjects.SInvokable;
@@ -297,10 +297,7 @@ public class DynamicMetrics extends TruffleInstrument {
 
   public static ExecutionEventNode findDirectParentEventNode(final Instrumenter instrumenter,
       final EventContext context, final EventBinding<ExecutionEventNodeFactory> binding) {
-    Node parent = context.getInstrumentedNode().getParent();
-    if (parent instanceof WrapperNode) {
-      parent = parent.getParent();
-    }
+    Node parent = SOMNode.getParentIgnoringWrapper(context.getInstrumentedNode());
     return parent == null ? null : instrumenter.lookupExecutionEventNode(parent, binding);
   }
 

@@ -77,6 +77,9 @@ public final class ScopesResponse extends Response {
 
     Node node = frame.getRawNode(SomLanguage.class);
     RootNode invokable = node == null ? null : node.getRootNode();
+    if (invokable == null || actualFrame == null) {
+      return new ScopesResponse(globalFrameId, new Scope[0], requestId);
+    }
     if (invokable instanceof Method) {
       Method m = (Method) invokable;
       MethodScope scope = m.getLexicalScope();
