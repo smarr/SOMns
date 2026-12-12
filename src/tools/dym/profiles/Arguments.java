@@ -2,9 +2,8 @@ package tools.dym.profiles;
 
 import java.util.Arrays;
 
-import com.oracle.truffle.api.utilities.JSONHelper;
-import com.oracle.truffle.api.utilities.JSONHelper.JSONArrayBuilder;
-import com.oracle.truffle.api.utilities.JSONHelper.JSONObjectBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 
 import som.interpreter.Types;
 import som.interpreter.objectstorage.ClassFactory;
@@ -82,17 +81,17 @@ public final class Arguments {
     return result;
   }
 
-  public JSONObjectBuilder toJson() {
-    JSONObjectBuilder result = JSONHelper.object();
+  public JsonObject toJson() {
+    JsonObject result = new JsonObject();
 
-    JSONArrayBuilder javaTypes = JSONHelper.array();
+    JsonArray javaTypes = new JsonArray();
     for (Class<?> c : argJavaTypes) {
       javaTypes.add(c.getSimpleName());
     }
 
     result.add("javaTypes", javaTypes);
 
-    JSONArrayBuilder somTypes = JSONHelper.array();
+    JsonArray somTypes = new JsonArray();
     for (ClassFactory c : argSomTypes) {
       somTypes.add(c.getClassName().getString());
     }

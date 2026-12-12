@@ -8,10 +8,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import com.google.gson.JsonObject;
 import com.oracle.truffle.api.source.Source;
 import com.oracle.truffle.api.source.SourceSection;
-import com.oracle.truffle.api.utilities.JSONHelper;
-import com.oracle.truffle.api.utilities.JSONHelper.JSONObjectBuilder;
 
 
 public final class JsonWriter {
@@ -60,41 +59,34 @@ public final class JsonWriter {
     return eToId;
   }
 
-  private JSONObjectBuilder sourceToJson(final Source s, final String id) {
-    JSONObjectBuilder builder = JSONHelper.object();
-    builder.add("id", id);
-    builder.add("sourceText", s.getCharacters().toString());
-    builder.add("mimeType", s.getMimeType());
-    builder.add("name", s.getName());
-    builder.add("uri", s.getURI().toString());
-    return builder;
+  private JsonObject sourceToJson(final Source s, final String id) {
+    JsonObject result = new JsonObject();
+    result.addProperty("id", id);
+    result.addProperty("sourceText", s.getCharacters().toString());
+    result.addProperty("mimeType", s.getMimeType());
+    result.addProperty("name", s.getName());
+    result.addProperty("uri", s.getURI().toString());
+    return result;
   }
 
-  private JSONObjectBuilder sectionToJson(final SourceSection ss, final String id,
+  private JsonObject sectionToJson(final SourceSection ss, final String id,
       final Map<Source, String> sourceToId) {
-    JSONObjectBuilder builder = JSONHelper.object();
+    JsonObject result = new JsonObject();
 
-    builder.add("id", id);
-    builder.add("firstIndex", ss.getCharIndex());
-    builder.add("length", ss.getCharLength());
-    builder.add("sourceId", sourceToId.get(ss.getSource()));
+    result.addProperty("id", id);
+    result.addProperty("firstIndex", ss.getCharIndex());
+    result.addProperty("length", ss.getCharLength());
+    result.addProperty("sourceId", sourceToId.get(ss.getSource()));
 
-    // TODO: add tags to section, need to get it from some tag map, I think
-    // if (ss.getTags() != null && ss.getTags().length > 0) {
-    // JSONArrayBuilder arr = JSONHelper.array();
-    // for (String tag : ss.getTags()) {
-    // arr.add(tag);
-    // }
-    // builder.add("tags", arr);
-    // }
+    // TODO: include source-section tags once the metrics tool collects them.
 
-    builder.add("data", collectDataForSection(ss));
+    result.add("data", collectDataForSection(ss));
 
-    return builder;
+    return result;
   }
 
-  private JSONObjectBuilder collectDataForSection(final SourceSection section) {
-    JSONObjectBuilder result = JSONHelper.object();
+  private JsonObject collectDataForSection(final SourceSection section) {
+    JsonObject result = new JsonObject();
     data.forEach((name, map) -> {
       JsonSerializable profile = map.get(section);
       if (profile != null) {
@@ -119,26 +111,26 @@ public final class JsonWriter {
     Map<Source, String> sourceToId = createIdMap(allSources, "s-");
     Map<SourceSection, String> sectionToId = createIdMap(allSections, "ss-");
 
-    JSONObjectBuilder allSourcesJson = JSONHelper.object();
+    JsonObject allSourcesJson = new JsonObject();
     for (Source s : allSources) {
       String id = sourceToId.get(s);
       assert id != null && !id.equals("");
       allSourcesJson.add(id, sourceToJson(s, id));
     }
 
-    JSONObjectBuilder allSectionsJson = JSONHelper.object();
+    JsonObject allSectionsJson = new JsonObject();
     for (SourceSection ss : allSections) {
       allSectionsJson.add(sectionToId.get(ss),
           sectionToJson(ss, sectionToId.get(ss), sourceToId));
     }
 
-    JSONObjectBuilder root = JSONHelper.object();
+    JsonObject root = new JsonObject();
     root.add("sources", allSourcesJson);
     root.add("sections", allSectionsJson);
 
     try {
       try (PrintWriter jsonFile = new PrintWriter(new File(outputFile))) {
-        jsonFile.println(root.toString());
+        jsonFile.println(root);
       }
     } catch (IOException e) {
       throw new RuntimeException(e);

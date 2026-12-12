@@ -1,8 +1,8 @@
 package tools.dym;
 
-import com.oracle.truffle.api.utilities.JSONHelper.JSONStringBuilder;
+import com.google.gson.JsonElement;
 
 
 public interface JsonSerializable {
-  JSONStringBuilder toJson();
+  JsonElement toJson();
 }

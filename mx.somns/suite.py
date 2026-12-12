@@ -144,7 +144,6 @@ suite = {
             "sourceDirs": ["src"],
             "dependencies": [
                 "truffle:TRUFFLE_API",
-                "truffle:TRUFFLE_JSON",
                 "tools:TRUFFLE_PROFILER",
                 "sdk:NATIVEIMAGE",
                 "SOMNS_COVERAGE",
@@ -215,7 +214,6 @@ suite = {
             "dependencies": ["somns"],
             "distDependencies": [
                 "truffle:TRUFFLE_API",
-                "truffle:TRUFFLE_JSON",
                 "tools:TRUFFLE_PROFILER",
                 "sdk:NATIVEIMAGE",
             ],

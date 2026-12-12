@@ -1,9 +1,8 @@
 package tools.dym.profiles;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.oracle.truffle.api.source.SourceSection;
-import com.oracle.truffle.api.utilities.JSONHelper;
-import com.oracle.truffle.api.utilities.JSONHelper.JSONObjectBuilder;
-import com.oracle.truffle.api.utilities.JSONHelper.JSONStringBuilder;
 
 import tools.dym.JsonSerializable;
 
@@ -35,9 +34,9 @@ public class Counter implements JsonSerializable {
   }
 
   @Override
-  public JSONStringBuilder toJson() {
-    JSONObjectBuilder result = JSONHelper.object();
-    result.add("count", invocationCount);
+  public JsonElement toJson() {
+    JsonObject result = new JsonObject();
+    result.addProperty("count", invocationCount);
     return result;
   }
 }

@@ -4,11 +4,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.source.SourceSection;
-import com.oracle.truffle.api.utilities.JSONHelper;
-import com.oracle.truffle.api.utilities.JSONHelper.JSONArrayBuilder;
-import com.oracle.truffle.api.utilities.JSONHelper.JSONObjectBuilder;
 
 import som.interpreter.Invokable;
 
@@ -36,11 +35,11 @@ public class InvocationProfile extends Counter {
   }
 
   @Override
-  public JSONArrayBuilder toJson() {
-    JSONArrayBuilder result = JSONHelper.array();
+  public JsonArray toJson() {
+    JsonArray result = new JsonArray();
     for (Entry<Arguments, Integer> e : argumentTypes.entrySet()) {
-      JSONObjectBuilder invocations = e.getKey().toJson();
-      invocations.add("invocations", e.getValue());
+      JsonObject invocations = e.getKey().toJson();
+      invocations.addProperty("invocations", e.getValue());
       result.add(invocations);
     }
     return result;

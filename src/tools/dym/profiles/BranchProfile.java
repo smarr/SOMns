@@ -1,9 +1,7 @@
 package tools.dym.profiles;
 
+import com.google.gson.JsonObject;
 import com.oracle.truffle.api.source.SourceSection;
-import com.oracle.truffle.api.utilities.JSONHelper;
-import com.oracle.truffle.api.utilities.JSONHelper.JSONObjectBuilder;
-import com.oracle.truffle.api.utilities.JSONHelper.JSONStringBuilder;
 
 
 public class BranchProfile extends Counter {
@@ -33,10 +31,11 @@ public class BranchProfile extends Counter {
   }
 
   @Override
-  public JSONStringBuilder toJson() {
-    JSONObjectBuilder result = JSONHelper.object();
-    result.add("trueCount", trueCount);
-    result.add("falseCount", falseCount);
+  public JsonObject toJson() {
+    JsonObject result = new JsonObject();
+    // Keep the string representation of long counts in existing metrics reports.
+    result.addProperty("trueCount", Long.toString(trueCount));
+    result.addProperty("falseCount", Long.toString(falseCount));
     return result;
   }
 }
