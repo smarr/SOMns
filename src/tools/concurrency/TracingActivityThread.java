@@ -6,6 +6,7 @@ import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import net.openhft.affinity.AffinityLock;
+import som.Output;
 import som.VM;
 import som.interpreter.actors.Actor.ActorProcessingThread;
 import som.vm.Activity;
@@ -186,7 +187,19 @@ public abstract class TracingActivityThread extends ForkJoinWorkerThread {
     }
 
     if (VmSettings.USE_PINNING) {
-      affinity = AffinityLock.acquireLock();
+      AffinityLock lock = null;
+      try {
+        // Reserve first so a failed bind can release the reservation.
+        lock = AffinityLock.acquireLock(false);
+        lock.bind();
+        affinity = lock;
+      } catch (IllegalStateException e) {
+        if (lock != null) {
+          lock.resetAffinity(false).release();
+        }
+        Output.errorPrintln("Warning: Could not pin " + getName() + " to a CPU ("
+            + e.getMessage() + "). Continuing without pinning.");
+      }
     }
 
     vm.enterContext();
@@ -203,7 +216,7 @@ public abstract class TracingActivityThread extends ForkJoinWorkerThread {
       SnapshotBackend.registerSnapshotBuffer(snapshotBuffer);
     }
 
-    if (VmSettings.USE_PINNING) {
+    if (affinity != null) {
       ((AffinityLock) affinity).release();
     }
 
