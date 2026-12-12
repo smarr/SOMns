@@ -325,7 +325,8 @@ public class DynamicMetrics extends TruffleInstrument {
     filters.tagIs(VirtualInvokeReceiver.class);
 
     instrumenter.attachExecutionEventFactory(filters.build(), (final EventContext ctx) -> {
-      ExecutionEventNode parent = findDirectParentEventNode(instrumenter, ctx, virtInvokeBinding);
+      ExecutionEventNode parent =
+          findDirectParentEventNode(instrumenter, ctx, virtInvokeBinding);
 
       @SuppressWarnings("unchecked")
       CountingNode<CallsiteProfile> p = (CountingNode<CallsiteProfile>) parent;
@@ -389,7 +390,8 @@ public class DynamicMetrics extends TruffleInstrument {
         new Class<?>[] {LiteralTag.class}, NO_TAGS,
         Counter::new, CountingNode<Counter>::new);
 
-    EventBinding<ExecutionEventNodeFactory> operationBinding = addOperationInstrumentation(instrumenter);
+    EventBinding<ExecutionEventNodeFactory> operationBinding =
+        addOperationInstrumentation(instrumenter);
     addSubexpressionInstrumentation(instrumenter, operationBinding);
 
     addInstrumentation(instrumenter, fieldReadProfiles,
@@ -445,7 +447,8 @@ public class DynamicMetrics extends TruffleInstrument {
     filters.tagIs(LoopBody.class);
 
     instrumenter.attachExecutionEventFactory(filters.build(), (final EventContext ctx) -> {
-      ExecutionEventNode parent = findDirectParentEventNode(instrumenter, ctx, loopProfileBinding);
+      ExecutionEventNode parent =
+          findDirectParentEventNode(instrumenter, ctx, loopProfileBinding);
       assert parent != null
           : "Direct parent does not seem to be set up properly with event node and/or wrapping";
       LoopProfilingNode p = (LoopProfilingNode) parent;

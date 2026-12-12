@@ -94,7 +94,8 @@ public class Breakpoints {
     Breakpoint bp = truffleBreakpoints.get(bId);
     if (bp == null) {
       WebDebugger.log("SectionBreakpoint: " + bId);
-      SourceElement element = tag == RootTag.class ? SourceElement.ROOT : SourceElement.EXPRESSION;
+      SourceElement element =
+          tag == RootTag.class ? SourceElement.ROOT : SourceElement.EXPRESSION;
       bp = Breakpoint.newBuilder(bId.getCoordinate().uri).lineIs(bId.getCoordinate().startLine)
                      .columnIs(bId.getCoordinate().startColumn)
                      .sourceElements(element)

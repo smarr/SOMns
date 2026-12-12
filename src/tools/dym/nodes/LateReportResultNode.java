@@ -16,8 +16,8 @@ import tools.dym.DynamicMetrics;
  * the other relevant nodes are already available then.
  */
 public class LateReportResultNode extends ExecutionEventNode {
-  private final Instrumenter instrumenter;
-  private final EventContext ctx;
+  private final Instrumenter                            instrumenter;
+  private final EventContext                            ctx;
   private final EventBinding<ExecutionEventNodeFactory> binding;
 
   public LateReportResultNode(final Instrumenter instrumenter, final EventContext ctx,
@@ -28,7 +28,8 @@ public class LateReportResultNode extends ExecutionEventNode {
   }
 
   private ExecutionEventNode specialize() {
-    ExecutionEventNode parent = DynamicMetrics.findDirectParentEventNode(instrumenter, ctx, binding);
+    ExecutionEventNode parent =
+        DynamicMetrics.findDirectParentEventNode(instrumenter, ctx, binding);
 
     if (parent == null) {
       return this;

@@ -34,7 +34,7 @@ public abstract class IfMessageNode extends BinaryComplexOperation {
   }
 
   protected final CountingConditionProfile condProf = CountingConditionProfile.create();
-  private final boolean            expected;
+  private final boolean                    expected;
 
   protected IfMessageNode(final boolean expected) {
     this.expected = expected;

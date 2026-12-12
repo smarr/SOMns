@@ -174,6 +174,7 @@ public final class StackTraceResponse extends Response {
     }
     return new StackFrame(id, name, sourceUri, line, column, endLine, endColumn, length);
   }
+
   private static RootNode getRootNode(final DebugStackFrame frame) {
     Node node = frame.getRawNode(SomLanguage.class);
     return node == null ? null : node.getRootNode();
