@@ -1,13 +1,11 @@
 package tools.dym.nodes;
 
-import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.instrumentation.EventContext;
 import com.oracle.truffle.api.nodes.Node;
 
 import som.interpreter.ReturnException;
 import som.interpreter.nodes.SOMNode;
-import som.vm.NotYetImplementedException;
 import tools.dym.DynamicMetrics;
 import tools.dym.Tags.ArgumentExpr;
 import tools.dym.profiles.OperationProfile;
@@ -48,8 +46,7 @@ public final class OperationProfilingNode extends CountingNode<OperationProfile>
     if (e instanceof ReturnException) {
       counter.profileReturn(((ReturnException) e).result());
     } else {
-      CompilerDirectives.transferToInterpreter();
-      throw new NotYetImplementedException();
+      counter.cancelExecution();
     }
   }
 

@@ -39,6 +39,11 @@ public final class OperationProfile extends Counter {
     argumentsForExecutions.push(new Object[numArgsAndResult]);
   }
 
+  @TruffleBoundary
+  public void cancelExecution() {
+    argumentsForExecutions.poll();
+  }
+
   public String getOperation() {
     return operation;
   }
