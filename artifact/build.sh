@@ -1,21 +1,24 @@
 #!/bin/bash -eux
-echo ""
-echo "Get Eclipse"
-echo ""
-wget http://ftp.halifax.rwth-aachen.de/eclipse//technology/epp/downloads/release/2019-03/R/eclipse-java-2019-03-R-linux-gtk-x86_64.tar.gz
-tar xf eclipse-java-2019-03-R-linux-gtk-x86_64.tar.gz
+cd "$HOME"
+git clone "$GIT_REPO" "$REPO_NAME"
+cd "$REPO_NAME"
+git checkout "$COMMIT_SHA"
 
-export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
-export JVMCI_VERSION_CHECK=ignore
+./som --setup mx
+./som --setup labsjdk
+export PATH="$HOME/mx:$PATH"
+export JAVA_HOME="$PWD/libs/jvmci"
 
-echo "" >> ~/.profile
-echo "# Export JVMCI_HOME for SOMns" >> ~/.profile
-echo "export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64"
+mx --env libgraal build
+(cd tools/kompos && npm ci)
 
-git clone ${GIT_REPO} ${REPO_NAME}
+eclipse_sdk="$(mx --quiet paths --download ECLIPSE_SDK)"
+ln -s "$eclipse_sdk/eclipse" "$HOME/eclipse"
+mx eclipseinit
 
-cd ${REPO_NAME}
-git checkout ${COMMIT_SHA}
-git submodule update --init --recursive
-ant
-rebench -S -B --faulty --setup-only ${REBENCH_CONF} SOMns
+{
+  printf '\nexport JAVA_HOME=%q\n' "$JAVA_HOME"
+  printf 'export PATH=%q:"$PATH"\n' "$HOME/mx"
+} >> "$HOME/.profile"
+
+rebench -B --disable-data-reporting --no-denoise --faulty --setup-only "$REBENCH_CONF" SOMns

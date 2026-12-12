@@ -1,23 +1,25 @@
 variables:
   PYTHONUNBUFFERED: "true"
-  JVMCI_VERSION_CHECK: ignore
-  ECLIPSE_EXE: /home/gitlab-runner/.local/eclipse4.25/eclipse
-  JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
 
 before_script:
-  - git submodule update --init
+  - ./som --setup mx
+  - ./som --setup labsjdk
+  - export PATH="$PWD/../mx:$PATH"
+  - export JAVA_HOME="$PWD/libs/jvmci"
 
 build_and_test_job:
   tags: [yuria]
   script:
-    - timeout 5m ant unit-tests som-tests
+    - mx build --dependencies SOMNS_TEST,TEST_EXTENSION
+    - timeout 5m mx tests-junit
+    - mx tests-som
 
 benchmark_y1:
   tags: [yuria]
   needs: ["build_and_test_job"]
   allow_failure: true
   script:
-    - ant compile
+    - mx --env libgraal build
     - rebench --experiment="CI ID $CI_PIPELINE_ID" --branch="$CI_COMMIT_REF_NAME" -c codespeed.conf SOMns-CI t:yuria
   after_script:
     - sudo reown-project.sh
@@ -26,7 +28,7 @@ benchmark_y2:
   tags: [yuria2]
   allow_failure: true
   script:
-    - ant compile
+    - mx --env libgraal build
     - rebench --experiment="CI ID $CI_PIPELINE_ID" --branch="$CI_COMMIT_REF_NAME" -c codespeed.conf SOMns-CI t:yuria2
   after_script:
     - sudo reown-project.sh
@@ -35,7 +37,7 @@ benchmark_y3:
   tags: [yuria3]
   allow_failure: true
   script:
-    - ant compile
+    - mx --env libgraal build
     - rebench --experiment="CI ID $CI_PIPELINE_ID" --branch="$CI_COMMIT_REF_NAME" -c codespeed.conf SOMns-CI t:yuria3
   after_script:
     - sudo reown-project.sh
@@ -50,28 +52,38 @@ kompos_and_dym_tests:
   tags: [yuria]
   needs: ["benchmark_y1"]
   script:
-    - ant jacoco-lib jar dynamic-metrics-tests superinstructions-tests
-    - (cd tools/kompos && npm install . && npm -s run verify && npm test)
+    - mx build --dependencies SOMNS
+    - ./tests/dym/test.sh
+    - ./tests/superinstructions/test.sh
+    - (cd tools/kompos && npm ci && npm -s run verify && npm test)
 
 replay_tests:
   tags: [yuria2]
   needs: ["benchmark_y2"]
   script:
-    - timeout 30m ant replay-tests
+    - mx build --dependencies SOMNS
+    - timeout 30m ./tests/replay/test.sh 1
+    - timeout 30m ./tests/replay/test.sh 2
 
 # Disabled due to breaking changes in the tracing infrastructure. Not fixed to make merge of Snapshotting PR(#293) easier.
 #snapshot_tests:
 #  tags: [benchmarks, infinity]
 #  script:
-#    - timeout 10m ant snapshot-tests
+#    - timeout 10m ./tests/snapshot/test.sh
 
 svm_tests_and_style_checks:
   tags: [yuria3]
   needs: ["benchmark_y3"]
   script:
-    - ant native-tests
-    - ant checkstyle
-    - ant eclipseformat-check
+    - mx build --dependencies SOMNS
+    - mx build-native-image-tool
+    - mx build-native --no-jit
+    - mx build-native
+    - mx tests-native
+    - eclipse_sdk="$(mx --quiet paths --download ECLIPSE_SDK)"
+    - export ECLIPSE_EXE="$eclipse_sdk/eclipse/eclipse"
+    - mx eclipseinit --no-build --no-python-projects
+    - mx gate --strict-task-filter CodeFormatCheck,Checkstyle
 
 benchmark_nightly_job:
   tags: [benchmarks, infinity]
@@ -79,7 +91,7 @@ benchmark_nightly_job:
   only:
     - triggers
   script:
-    - ant compile
+    - mx --env libgraal build
     - rebench --experiment="CI Benchmark Run Pipeline ID $CI_PIPELINE_ID" --branch="$CI_COMMIT_REF_NAME" -c codespeed.conf nightly
     - rebench --experiment="CI Benchmark Run Pipeline ID $CI_PIPELINE_ID" --branch="$CI_COMMIT_REF_NAME" -c codespeed.conf SOMns-Savina-tracing
   after_script:

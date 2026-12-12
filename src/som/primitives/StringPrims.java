@@ -269,7 +269,12 @@ public class StringPrims {
 
     @Fallback
     public final void doGeneric(final Object val) {
-      argumentError.signal("The value " + val + " is not a valid Unicode code point.");
+      argumentError.signal(invalidCodePointMessage(val));
+    }
+
+    @TruffleBoundary
+    private static String invalidCodePointMessage(final Object val) {
+      return "The value " + val + " is not a valid Unicode code point.";
     }
   }
 

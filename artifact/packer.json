@@ -15,7 +15,7 @@
     "vm_version": "0.1.0",
     "hostname": "artifact",
     "headless": "true", 
-    "base_image": "xenial64/artifact-base-xenial64.ova",
+    "base_image": "{{env `ARTIFACT_BASE_OVA`}}",
     
     "memory": "6144",
     "ssh_username": "artifact",
@@ -25,7 +25,7 @@
   "builders" : [ {
     "type": "virtualbox-ovf",
     "format": "ova",
-    "source_path": "{{user `home`}}/artifacts/{{user `base_image`}}",
+    "source_path": "{{user `base_image`}}",
     "checksum_type": "none",
     "headless": "{{ user `headless` }}",
     "output_directory": "{{user `home`}}/artifacts/{{user `box_name`}}",

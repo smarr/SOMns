@@ -5,107 +5,84 @@ on: [push, pull_request]
 jobs:
   test_som:
     strategy:
-      fail-fast: false # we want all jobs to run, because they may fail independently
+      fail-fast: false
       matrix:
-        include:
-          - os: macos-latest
-            job: test-osx
+        job: [test-1, test-2, tools, lint]
 
-          - os: ubuntu-24.04
-            job: test-1
-
-          - os: ubuntu-24.04
-            job: test-2
-
-          - os: ubuntu-24.04
-            job: lint
-
-    runs-on: ubuntu-24.04 # ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: true
+        uses: actions/checkout@v7.0.1
 
-      - name: Compile SOMns Jar and Unit Tests
-        if: matrix.job != 'lint'
+      - name: Set up mx and LabsJDK
         run: |
-          export JAVA_HOME=$JAVA_HOME_17_X64
-          ant -e jar unit-tests
+          ./som --setup mx
+          ./som --setup labsjdk
+          echo "$(realpath ../mx)" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$PWD/libs/jvmci" >> "$GITHUB_ENV"
 
-      - name: SOMns Test Suite
+      - name: Build SOMns and its tests
         if: matrix.job != 'lint'
-        run: |
-          export JAVA_HOME=$JAVA_HOME_17_X64
-          ./som -G core-lib/TestSuite/TestRunner.ns
+        run: mx build --dependencies SOMNS_TEST,TEST_EXTENSION
 
-      - name: Build Native Image
+      - name: Java and SOM unit tests
         if: matrix.job == 'test-1'
         run: |
-          export JAVA_HOME=$JAVA_HOME_17_X64
-          ant -e native-tests
+          mx tests-junit
+          mx tests-som
 
-      - name: Kompos Tests
+      - name: JIT smoke test
         if: matrix.job == 'test-2'
         run: |
-          export JAVA_HOME=$JAVA_HOME_17_X64
-          ant -e kompos
+          mx --env graal build
+          ./som -LG core-lib/TestSuite/TestRunner.ns
+
+      - name: Native Image tests
+        if: matrix.job == 'test-1'
+        run: |
+          mx build-native-image-tool
+          mx build-native --no-jit
+          mx build-native
+          mx tests-native
+
+      - name: Replay tests
+        if: matrix.job == 'test-1' || matrix.job == 'test-2'
+        run: ./tests/replay/test.sh ${{ matrix.job == 'test-1' && '1' || '2' }}
+
+      - name: Set up Node.js
+        if: matrix.job == 'tools' || matrix.job == 'lint'
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tools/kompos/package-lock.json
+
+      - name: Kompos debugger tests
+        if: matrix.job == 'tools'
+        run: |
           cd tools/kompos
+          npm ci
           npm test
 
-      - name: Dynamic Metrics Tests
-        if: matrix.job == 'test-osx'
-        run: |
-          export JAVA_HOME=$JAVA_HOME_17_X64
-          ant -e dynamic-metrics-tests
+      - name: Dynamic metrics tests
+        if: matrix.job == 'tools'
+        run: ./tests/dym/test.sh
 
-      - name: Super Instructions Tests
-        if: matrix.job == 'test-2'
-        run: |
-          export JAVA_HOME=$JAVA_HOME_17_X64
-          ant -e superinstructions-tests
+      - name: Superinstruction tests
+        if: matrix.job == 'tools'
+        run: ./tests/superinstructions/test.sh
 
-      - name: Replay Tests 1
-        if: matrix.job == 'test-1'
-        run: |
-          export JAVA_HOME=$JAVA_HOME_17_X64
-          ./tests/replay/test.sh 1
-
-      - name: Replay Tests 2
-        if: matrix.job == 'test-2'
-        run: |
-          export JAVA_HOME=$JAVA_HOME_17_X64
-          ./tests/replay/test.sh 2
-
-      # Disabled due to breaking changes in the tracing infrastructure. Not fixed to make merge of Snapshotting PR(#293) easier.
-      #- name: Snapshot Tests
-      # script:
-      #   - run ./tests/snapshot/test.sh
-      #   - $ANT serialization-tests
-
-      - name: CheckStyle
+      - name: Check Java formatting and style
         if: matrix.job == 'lint'
         run: |
-          ant -e checkstyle
-
-      - name: Download Eclipse
-        if: matrix.job == 'lint'
-        run: |
-          export ECLIPSE_TAR=eclipse.tar.gz
-          export ECLIPSE_URL=https://archive.eclipse.org/eclipse/downloads/drops4/R-4.30-202312010110/eclipse-SDK-4.30-linux-gtk-x86_64.tar.gz
-          curl ${ECLIPSE_URL} -o ${ECLIPSE_TAR}
-          tar -C ${GITHUB_WORKSPACE}/.. -xzf ${ECLIPSE_TAR}
-
-      - name: Check Eclipse Format
-        if: matrix.job == 'lint'
-        run: |
-          export ECLIPSE_EXE=${GITHUB_WORKSPACE}/../eclipse/eclipse
-          export JAVA_HOME=$JAVA_HOME_17_X64
-          ant -e eclipseformat-check
+          eclipse_sdk="$(mx --quiet paths --download ECLIPSE_SDK)"
+          export ECLIPSE_EXE="$eclipse_sdk/eclipse/eclipse"
+          mx eclipseinit --no-build --no-python-projects
+          mx gate --strict-task-filter CodeFormatCheck,Checkstyle
 
       - name: Lint Kompos
         if: matrix.job == 'lint'
+        working-directory: tools/kompos
         run: |
-          cd tools/kompos
-          npm install
+          npm ci
           npm run verify

@@ -51,12 +51,9 @@ public class VmSettings implements Settings {
   public static final boolean USE_PINNING;
 
   static {
-    String prop = System.getProperty("som.threads");
-    if (prop == null) {
-      NUM_THREADS = Runtime.getRuntime().availableProcessors();
-    } else {
-      NUM_THREADS = Integer.valueOf(prop);
-    }
+    DYNAMIC_METRICS = getBool("som.dynamicMetrics", false);
+    NUM_THREADS = DYNAMIC_METRICS ? 1
+        : getInteger("som.threads", Runtime.getRuntime().availableProcessors());
 
     FAIL_ON_MISSING_OPTIMIZATIONS = getBool("som.failOnMissingOptimization", false);
     DEBUG_MODE = getBool("som.debugMode", false);
@@ -85,9 +82,7 @@ public class VmSettings implements Settings {
     SNAPSHOTS_ENABLED = getBool("som.actorSnapshot", false) || TEST_SNAPSHOTS;
     TRACK_SNAPSHOT_ENTITIES = (REPLAY && SNAPSHOTS_ENABLED) || TEST_SNAPSHOTS;
 
-    boolean dm = getBool("som.dynamicMetrics", false);
-    DYNAMIC_METRICS = dm;
-    INSTRUMENTATION = dm || getBool(INSTRUMENTATION_PROP, false);
+    INSTRUMENTATION = DYNAMIC_METRICS || getBool(INSTRUMENTATION_PROP, false);
 
     DNU_PRINT_STACK_TRACE = getBool("som.printStackTraceOnDNU", false);
     ANSI_COLOR_IN_OUTPUT = getBool("som.useAnsiColoring", false);

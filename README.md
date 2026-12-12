@@ -32,28 +32,34 @@ class Hello usingPlatform: platform = (
 Obtaining and Running SOMns
 ---------------------------
 
-The basic requirements for SOMns are a system with Java 9 or later, git, ant,
-and Python. Windows is not yet fully supported. SOMns is tested on Linux and macOS.
-
-To checkout the code:
+SOMns uses Python 3 for the launcher and `mx` for the Java build.
+SOMns and TruffleSOM use the same Graal source revision.
 
     git clone https://github.com/smarr/SOMns.git
+    cd SOMns
+    ./som --setup mx
+    ./som --setup labsjdk
+    export PATH="$(realpath ../mx):$PATH"
+    export JAVA_HOME="$PWD/libs/jvmci"
+    mx build
+    ./som -G core-lib/Hello.ns
 
-Then, SOMns can be build with Ant:
+Build and run with Graal compilation enabled.
 
-    ant compile
+    mx --env libgraal build
+    ./som core-lib/Benchmarks/Harness.ns Mandelbrot 500 0 500
 
-Afterwards, the simple Hello World program is executed with:
+Use `mx --env graal build` and `./som -LG` to run with the Java-based
+Graal compiler. Run the Java and SOM test suites with `mx tests-junit`
+and `mx tests-som`.
 
-    ./som core-lib/Hello.ns
+Build and test the native executable with a local C toolchain.
 
-To get an impression of the benefit o
+    mx build-native-image-tool
+    mx build-native
+    mx tests-native
 
-For testing on the command line, the full command is
-`./som core-lib/Benchmarks/Harness.ns Mandelbrot 500 0 500`
-
-Additionally, there are JUnit tests and `ant test` for executing the test suite.
-
+`mx build-native --no-jit` builds the interpreter-only `som-native-interp`.
 
 A more comprehensive setup guide is available in the `docs` folder and on
 [ReadTheDocs][RTD].

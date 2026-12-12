@@ -1,0 +1,2 @@
+# The third-party coverage tool's own test requires SimpleLanguage.
+coveralls.truffle.Tests

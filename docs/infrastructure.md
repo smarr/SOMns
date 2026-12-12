@@ -4,20 +4,10 @@ This gives a brief overview of some of the infrastructure used in SOMns.
 
 ## Build System
 
-SOMns uses Ant as build system. The setup tries to minimize
-the external software dependencies. Currently, instead of using some automatic
-dependency management system for SOMns, we use an *uberjar* that combines all
-rarely changing Java dependencies.
-
-The corresponding project is [SOMns-deps](https://github.com/smarr/SOMns-deps),
-which is essentially a shell script creating a *jar* file from a set of
-libraries an then uploading it onto [Bintray](https://bintray.com/smarr/SOM).
-
-The Truffle library is however directly used as a
-[git submodule](https://git-scm.com/book/en/v2/Git-Tools-Submodules) dependency,
-because it changes frequently, and we sometimes need changes in Truffle.
-Currently, SOMns also relies on a personal fork of Truffle to support changes
-in the instrumentation and debugging support.
+SOMns uses mx to build the interpreter, tests, and native executables. The
+suite in `mx.somns/suite.py` pins the Graal checkout and resolves Java
+dependencies. The [Basic User Setup](basic-setup) explains how to install
+mx and LabsJDK with the launcher.
 
 ## GitHub
 
@@ -83,10 +73,13 @@ performance.
 The benchmark execution is configured with `codespeed.conf` and are executed
 with the [ReBench](https://github.com/smarr/ReBench) tool.
 
-**SOMns Code Coverage:**
-To track code coverage of the SOMns code, we use
-[Coveralls](https://coveralls.io/github/smarr/SOMns).
+The [development setup](dev-setup#generating-coverage-reports) describes how
+to generate guest gcov data and Java JaCoCo reports locally.
 
-**Java Code Coverage:**
-To track code coverage of the Java code, we use
-[Codacy](https://app.codacy.com/app/smarr/SOMns/dashboard).
+## VirtualBox development image
+
+The triggered GitLab job runs `artifact/virtualbox.sh` with Packer and
+VirtualBox. Set `ARTIFACT_BASE_OVA` to an Ubuntu 24.04 x86-64 OVA with
+SSH and sudo access for the `artifact` user configured in
+`artifact/packer.json`. The build uses the same mx and LabsJDK setup as
+the developer checkout.
