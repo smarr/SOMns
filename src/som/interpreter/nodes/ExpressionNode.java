@@ -27,8 +27,11 @@ import com.oracle.truffle.api.dsl.Idempotent;
 import com.oracle.truffle.api.dsl.NeverDefault;
 import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.instrumentation.GenerateWrapper;
+import com.oracle.truffle.api.instrumentation.GenerateWrapper.OutgoingConverter;
 import com.oracle.truffle.api.instrumentation.InstrumentableNode;
 import com.oracle.truffle.api.instrumentation.ProbeNode;
+import com.oracle.truffle.api.interop.InteropLibrary;
+import com.oracle.truffle.api.interop.TruffleObject;
 import com.oracle.truffle.api.nodes.Node;
 import com.oracle.truffle.api.nodes.UnexpectedResultException;
 
@@ -50,6 +53,17 @@ public abstract class ExpressionNode extends SOMNode implements InstrumentableNo
   protected ExpressionNode() {}
 
   protected ExpressionNode(final ExpressionNode wrapped) {}
+
+  /** Preserve internal result types for SOMns instruments across the interop boundary. */
+  public record InstrumentationValue(Object value) implements TruffleObject {}
+
+  @OutgoingConverter
+  static Object toInstrumentationValue(final Object result) {
+    if (result == null || InteropLibrary.isValidValue(result)) {
+      return result;
+    }
+    return new InstrumentationValue(result);
+  }
 
   public void markAsRootExpression() {
     throw new UnsupportedOperationException();

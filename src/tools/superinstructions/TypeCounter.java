@@ -6,6 +6,8 @@ import java.util.Map;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.source.SourceSection;
 
+import som.interpreter.nodes.ExpressionNode.InstrumentationValue;
+
 
 /**
  * A counter which keeps track of the number of node activations
@@ -26,7 +28,13 @@ final class TypeCounter {
 
   @TruffleBoundary
   public void recordType(final Object result) {
-    Class<?> type = result.getClass();
+    Object value = result instanceof InstrumentationValue
+        ? ((InstrumentationValue) result).value()
+        : result;
+    if (value == null) {
+      return;
+    }
+    Class<?> type = value.getClass();
     activations.merge(type, 1L, Long::sum);
   }
 
