@@ -112,14 +112,15 @@ public class Breakpoints {
         final Throwable error) {}
   }
 
+  public boolean takeRootReturnRequest() {
+    boolean requested = Boolean.TRUE.equals(preparingRootReturn.get());
+    preparingRootReturn.remove();
+    return requested;
+  }
+
   /** Use Truffle's normal step machinery to preserve the return anchor and stack frames. */
-  public boolean prepareRootReturn(final SuspendedEvent event) {
-    if (Boolean.TRUE.equals(preparingRootReturn.get())) {
-      preparingRootReturn.remove();
-      event.prepareStepOver(ROOT_RETURN);
-      return true;
-    }
-    return false;
+  public static void prepareRootReturn(final SuspendedEvent event) {
+    event.prepareStepOver(ROOT_RETURN);
   }
 
   public synchronized void addOrUpdate(final LineBreakpoint bId) {

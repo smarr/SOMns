@@ -295,6 +295,34 @@ describe("Basic Protocol", function() {
     });
   }
 
+  describe("overlapping actor breakpoints", () => {
+    let ctrl: HandleStoppedAndGetStackTrace;
+
+    before("Start SOMns and Connect", () => {
+      conn = new TestConnection();
+      const beforeExecution = createSectionBreakpointData(PING_PONG_URI, 69, 9, 87,
+        BT.ASYNC_MSG_BEFORE_EXEC, true);
+      const beforeResolution = createSectionBreakpointData(PING_PONG_URI, 23, 14, 3,
+        BT.PROMISE_RESOLVER, true);
+      ctrl = new HandleStoppedAndGetStackTrace([beforeExecution, beforeResolution],
+        conn, conn.fullyConnected, 2);
+    });
+
+    after(closeConnectionAfterSuite);
+
+    it("should hit the entry breakpoint before stepping to the resolver", onlyWithConnection(async () => {
+      const entry = await ctrl.stackPs[0];
+      expectStack(entry.stackFrames, 1, "Pong>>#ping:", 69);
+      expect(ctrl.stopReasons[0]).to.equal("breakpoint");
+      conn.sendDebuggerAction(ST.RESUME, ctrl.stoppedActivities[0]);
+
+      const exit = await ctrl.stackPs[1];
+      expectStack(exit.stackFrames, 1, "Pong>>#ping:", 69);
+      expect(exit.activityId).to.equal(entry.activityId);
+      expect(ctrl.stopReasons[1]).to.equal("step");
+    }));
+  });
+
   describe("single stepping", () => {
     // Capture suspended events
     let ctrl: HandleStoppedAndGetStackTrace;

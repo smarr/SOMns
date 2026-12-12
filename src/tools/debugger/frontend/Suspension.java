@@ -24,6 +24,7 @@ import tools.debugger.entities.EntityType;
 import tools.debugger.entities.SteppingType;
 import tools.debugger.WebDebugger;
 import tools.debugger.message.VariablesRequest.FilterType;
+import tools.debugger.session.Breakpoints;
 
 
 /**
@@ -44,6 +45,7 @@ public class Suspension {
   private SuspendedEvent         suspendedEvent;
   private ApplicationThreadStack stack;
   private boolean                breakpointHit;
+  private boolean                rootReturnRequested;
 
   public Suspension(final Activity activity, final long activityId) {
     this.activity = activity;
@@ -51,9 +53,11 @@ public class Suspension {
     this.tasks = new LinkedBlockingQueue<>();
   }
 
-  public synchronized void update(final SuspendedEvent e, final boolean breakpointHit) {
+  public synchronized void update(final SuspendedEvent e, final boolean breakpointHit,
+      final boolean rootReturnRequested) {
     this.activityThread = (TracingActivityThread) Thread.currentThread();
     this.breakpointHit = breakpointHit;
+    this.rootReturnRequested = rootReturnRequested;
     this.suspendedEvent = e;
     this.stack = new ApplicationThreadStack(e, this);
   }
@@ -119,7 +123,11 @@ public class Suspension {
    */
   public void resume(final SteppingType step) {
     submitTask(() -> {
-      step.process(this);
+      if (rootReturnRequested && step == SteppingType.RESUME) {
+        Breakpoints.prepareRootReturn(suspendedEvent);
+      } else {
+        step.process(this);
+      }
       return false;
     });
   }

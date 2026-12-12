@@ -193,6 +193,7 @@ export class HandleStoppedAndGetStackTrace extends ControllerWithInitialBreakpoi
   public readonly stackPs: Promise<StackTraceResponse>[];
   private readonly resolveStackPs;
   public readonly stoppedActivities: Activity[];
+  public readonly stopReasons: StoppedMessage["reason"][] = [];
 
   constructor(initialBreakpoints: BreakpointData[], vmConnection: VmConnection,
     connectionP: Promise<boolean>, numOps: number = 1) {
@@ -221,6 +222,7 @@ export class HandleStoppedAndGetStackTrace extends ControllerWithInitialBreakpoi
       creationActivity: null, running: false
     };
     this.stoppedActivities[this.numStopped] = activity;
+    this.stopReasons[this.numStopped] = msg.reason;
     this.vmConnection.requestStackTrace(msg.activityId, this.numStopped);
     this.numStopped += 1;
   }
