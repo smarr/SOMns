@@ -26,6 +26,7 @@ package som.vmobjects;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+import com.oracle.truffle.api.dsl.NeverDefault;
 import som.vm.VmSettings;
 import som.vm.constants.Classes;
 import tools.concurrency.TracingBackend;
@@ -72,6 +73,7 @@ public final class SSymbol extends SAbstractObject {
     return string;
   }
 
+  @NeverDefault
   public short getSymbolId() {
     return symbolId;
   }

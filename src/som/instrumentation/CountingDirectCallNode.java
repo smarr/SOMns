@@ -4,6 +4,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.oracle.truffle.api.CallTarget;
 import com.oracle.truffle.api.nodes.DirectCallNode;
+import com.oracle.truffle.api.nodes.RootNode;
 
 import som.interpreter.Invokable;
 
@@ -24,6 +25,19 @@ public final class CountingDirectCallNode extends DirectCallNode {
   public Object call(final Object... arguments) {
     counter.incrementAndGet();
     return callNode.call(arguments);
+  }
+
+  @Override
+  public Object call(final int bytecodeIndex, final Object[] arguments) {
+    counter.incrementAndGet();
+    return callNode.call(bytecodeIndex, arguments);
+  }
+
+  @Override
+  public Object call(final Class<? extends RootNode> rootType, final int bytecodeIndex,
+      final Object[] arguments) {
+    counter.incrementAndGet();
+    return callNode.call(rootType, bytecodeIndex, arguments);
   }
 
   public int getCount() {

@@ -125,7 +125,12 @@ public class StringPrims {
         return "Error - index out of bounds";
       }
 
-      return receiver.substring(beginIndex, end);
+      return substring(receiver, beginIndex, end);
+    }
+
+    @TruffleBoundary
+    private static String substring(final String receiver, final int begin, final int end) {
+      return receiver.substring(begin, end);
     }
 
     @Specialization

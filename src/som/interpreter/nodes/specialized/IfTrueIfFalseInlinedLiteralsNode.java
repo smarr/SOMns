@@ -1,10 +1,11 @@
 package som.interpreter.nodes.specialized;
 
+import com.oracle.truffle.api.dsl.Idempotent;
 import com.oracle.truffle.api.dsl.UnsupportedSpecializationException;
 import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.nodes.Node;
 import com.oracle.truffle.api.nodes.UnexpectedResultException;
-import com.oracle.truffle.api.profiles.ConditionProfile;
+import com.oracle.truffle.api.profiles.CountingConditionProfile;
 
 import bd.inlining.Inline;
 import som.interpreter.nodes.ExpressionNode;
@@ -20,7 +21,7 @@ import som.interpreter.nodes.nary.ExprWithTagsNode;
  */
 @Inline(selector = "ifTrue:ifFalse:", inlineableArgIdx = {1, 2})
 public final class IfTrueIfFalseInlinedLiteralsNode extends ExprWithTagsNode {
-  private final ConditionProfile condProf = ConditionProfile.createCountingProfile();
+  private final CountingConditionProfile condProf = CountingConditionProfile.create();
 
   @Child private ExpressionNode conditionNode;
   @Child private ExpressionNode trueNode;
@@ -63,6 +64,7 @@ public final class IfTrueIfFalseInlinedLiteralsNode extends ExprWithTagsNode {
   }
 
   @Override
+  @Idempotent
   public boolean isResultUsed(final ExpressionNode child) {
     Node parent = getParent();
     if (parent instanceof ExpressionNode) {

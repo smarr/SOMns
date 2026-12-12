@@ -6,7 +6,7 @@ import com.oracle.truffle.api.dsl.GenerateNodeFactory;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.nodes.DirectCallNode;
 import com.oracle.truffle.api.nodes.IndirectCallNode;
-import com.oracle.truffle.api.profiles.ConditionProfile;
+import com.oracle.truffle.api.profiles.CountingConditionProfile;
 
 import bd.primitives.Primitive;
 import som.interpreter.nodes.nary.BinaryComplexOperation;
@@ -33,7 +33,7 @@ public abstract class IfMessageNode extends BinaryComplexOperation {
     }
   }
 
-  protected final ConditionProfile condProf = ConditionProfile.createCountingProfile();
+  protected final CountingConditionProfile condProf = CountingConditionProfile.create();
   private final boolean            expected;
 
   protected IfMessageNode(final boolean expected) {

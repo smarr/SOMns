@@ -6,7 +6,7 @@ import com.oracle.truffle.api.dsl.GenerateNodeFactory;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.nodes.DirectCallNode;
 import com.oracle.truffle.api.nodes.IndirectCallNode;
-import com.oracle.truffle.api.profiles.ConditionProfile;
+import com.oracle.truffle.api.profiles.CountingConditionProfile;
 
 import bd.primitives.Primitive;
 import som.interpreter.nodes.nary.TernaryExpressionNode;
@@ -21,7 +21,7 @@ import som.vmobjects.SInvokable;
 @GenerateNodeFactory
 @Primitive(selector = "ifTrue:ifFalse:", noWrapper = true, requiresArguments = true)
 public abstract class IfTrueIfFalseMessageNode extends TernaryExpressionNode {
-  private final ConditionProfile condProf = ConditionProfile.createCountingProfile();
+  private final CountingConditionProfile condProf = CountingConditionProfile.create();
 
   private final SInvokable trueMethod;
   private final SInvokable falseMethod;

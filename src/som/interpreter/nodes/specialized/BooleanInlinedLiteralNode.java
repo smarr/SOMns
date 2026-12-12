@@ -29,7 +29,7 @@ public abstract class BooleanInlinedLiteralNode extends ExprWithTagsNode {
     this.receiverNode = receiverNode;
     this.argumentNode = inlinedArgumentNode;
     this.argumentAcutalNode = originalArgumentNode;
-    this.profile = ConditionProfile.createBinaryProfile();
+    this.profile = ConditionProfile.create();
   }
 
   @Override
