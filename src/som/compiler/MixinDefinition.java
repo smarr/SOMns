@@ -313,7 +313,7 @@ public final class MixinDefinition implements SomInteropObject {
     return null;
   }
 
-  public ClassFactory createClassFactory(final Object superclassAndMixins,
+  public synchronized ClassFactory createClassFactory(final Object superclassAndMixins,
       final boolean isTheValueClass, final boolean isTheTransferObjectClass,
       final boolean isTheArrayClass,
       final NodeFactory<? extends AbstractSerializationNode> serializerFactory) {
