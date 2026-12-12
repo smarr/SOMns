@@ -8,14 +8,14 @@ before_script:
   - export JAVA_HOME="$PWD/libs/jvmci"
 
 build_and_test_job:
-  tags: [yuria]
+  tags: [kent-yuria]
   script:
     - mx build --dependencies SOMNS_TEST,TEST_EXTENSION
     - timeout 5m mx tests-junit
     - mx tests-som
 
 benchmark_y1:
-  tags: [yuria]
+  tags: [kent-yuria]
   needs: ["build_and_test_job"]
   allow_failure: true
   script:
@@ -25,7 +25,7 @@ benchmark_y1:
     - sudo reown-project.sh
 
 benchmark_y2:
-  tags: [yuria2]
+  tags: [kent-yuria]
   allow_failure: true
   script:
     - mx --env libgraal build
@@ -34,7 +34,7 @@ benchmark_y2:
     - sudo reown-project.sh
 
 benchmark_y3:
-  tags: [yuria3]
+  tags: [kent-yuria]
   allow_failure: true
   script:
     - mx --env libgraal build
@@ -43,13 +43,13 @@ benchmark_y3:
     - sudo reown-project.sh
 
 benchmark_completion:
-  tags: [yuria]
+  tags: [kent-yuria]
   needs: ["benchmark_y1", "benchmark_y2", "benchmark_y3"]
   script:
     - rebench --experiment="CI ID $CI_PIPELINE_ID" --report-completion codespeed.conf
 
 kompos_and_dym_tests:
-  tags: [yuria]
+  tags: [kent-yuria]
   needs: ["benchmark_y1"]
   script:
     - mx build --dependencies SOMNS
@@ -58,7 +58,7 @@ kompos_and_dym_tests:
     - (cd tools/kompos && npm ci && npm -s run verify && npm test)
 
 replay_tests:
-  tags: [yuria2]
+  tags: [kent-yuria2]
   needs: ["benchmark_y2"]
   script:
     - mx build --dependencies SOMNS
@@ -72,7 +72,7 @@ replay_tests:
 #    - timeout 10m ./tests/snapshot/test.sh
 
 svm_tests_and_style_checks:
-  tags: [yuria3]
+  tags: [kent-yuria3]
   needs: ["benchmark_y3"]
   script:
     - mx build --dependencies SOMNS
@@ -86,7 +86,7 @@ svm_tests_and_style_checks:
     - mx gate --strict-task-filter CodeFormatCheck,Checkstyle
 
 benchmark_nightly_job:
-  tags: [benchmarks, infinity]
+  tags: [kent-yuria2]
   allow_failure: true
   only:
     - triggers
@@ -98,7 +98,7 @@ benchmark_nightly_job:
     - sudo reown-project.sh
 
 build_virtualbox:
-  tags: [benchmarks, infinity]
+  tags: [kent-yuria2]
   only:
     - triggers
   script:
