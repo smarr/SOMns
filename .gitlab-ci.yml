@@ -25,7 +25,7 @@ benchmark_y1:
     - sudo reown-project.sh
 
 benchmark_y2:
-  tags: [kent-yuria]
+  tags: [kent-yuria2]
   allow_failure: true
   script:
     - mx --env libgraal build
@@ -34,7 +34,7 @@ benchmark_y2:
     - sudo reown-project.sh
 
 benchmark_y3:
-  tags: [kent-yuria]
+  tags: [kent-yuria3]
   allow_failure: true
   script:
     - mx --env libgraal build
