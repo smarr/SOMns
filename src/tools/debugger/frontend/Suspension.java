@@ -8,9 +8,8 @@ import com.oracle.truffle.api.debug.SuspendedEvent;
 import com.oracle.truffle.api.frame.Frame;
 import com.oracle.truffle.api.nodes.Node;
 
-import som.interpreter.SomLanguage;
-
 import som.interpreter.LexicalScope.MethodScope;
+import som.interpreter.SomLanguage;
 import som.interpreter.actors.Actor;
 import som.interpreter.actors.EventualMessage;
 import som.interpreter.actors.SPromise.SResolver;
@@ -45,6 +44,7 @@ public class Suspension {
 
   private SuspendedEvent         suspendedEvent;
   private ApplicationThreadStack stack;
+  private boolean sectionBreakpointHit;
 
   public Suspension(final TracingActivityThread activityThread,
       final Activity activity, final long activityId) {
@@ -54,9 +54,14 @@ public class Suspension {
     this.tasks = new ArrayBlockingQueue<>(2);
   }
 
-  public synchronized void update(final SuspendedEvent e) {
+  public synchronized void update(final SuspendedEvent e, final boolean sectionBreakpointHit) {
+    this.sectionBreakpointHit = sectionBreakpointHit;
     this.suspendedEvent = e;
     this.stack = new ApplicationThreadStack(e, this);
+  }
+
+  public synchronized boolean isBreakpointHit() {
+    return sectionBreakpointHit || !suspendedEvent.getBreakpoints().isEmpty();
   }
 
   public synchronized ArrayList<DebugStackFrame> getStackFrames() {

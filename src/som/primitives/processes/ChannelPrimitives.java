@@ -178,7 +178,7 @@ public abstract class ChannelPrimitives {
     protected void beforeExec(final SInvokable disp) {
       if (VmSettings.TRUFFLE_DEBUGGER_ENABLED && stopOnRootNode) {
         WebDebugger dbg = vm.getWebDebugger();
-        dbg.prepareSteppingUntilNextRootNode(Thread.currentThread());
+        dbg.prepareSteppingUntilNextRootNode();
       }
 
       if (VmSettings.KOMPOS_TRACING) {

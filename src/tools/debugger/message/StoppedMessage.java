@@ -39,7 +39,7 @@ public final class StoppedMessage extends OutgoingMessage {
 
   public static StoppedMessage create(final Suspension suspension) {
     Reason reason;
-    if (suspension.getEvent().getBreakpoints().isEmpty()) {
+    if (!suspension.isBreakpointHit()) {
       reason = Reason.step;
     } else {
       reason = Reason.breakpoint;

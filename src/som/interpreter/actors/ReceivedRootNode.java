@@ -79,7 +79,7 @@ public abstract class ReceivedRootNode extends RootNode {
       haltOnResolution = msg.getHaltOnResolution();
 
       if (haltOnResolver) {
-        dbg.prepareSteppingAfterNextRootNode(Thread.currentThread());
+        dbg.prepareSteppingAfterNextRootNode();
       }
     } else {
       haltOnResolver = false;

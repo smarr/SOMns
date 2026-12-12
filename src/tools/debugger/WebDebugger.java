@@ -100,12 +100,12 @@ public class WebDebugger extends TruffleInstrument implements SuspendedCallback 
     roots.add(rootNode);
   }
 
-  public void prepareSteppingUntilNextRootNode(final Thread thread) {
-    breakpoints.prepareSteppingUntilNextRootNode(thread);
+  public void prepareSteppingUntilNextRootNode() {
+    breakpoints.prepareSteppingUntilNextRootNode();
   }
 
-  public void prepareSteppingAfterNextRootNode(final Thread thread) {
-    breakpoints.prepareSteppingAfterNextRootNode(thread);
+  public void prepareSteppingAfterNextRootNode() {
+    breakpoints.prepareSteppingAfterNextRootNode();
   }
 
   Suspension getSuspension(final long activityId) {
@@ -143,7 +143,7 @@ public class WebDebugger extends TruffleInstrument implements SuspendedCallback 
   @Override
   public void onSuspend(final SuspendedEvent e) {
     Suspension suspension = getSuspension();
-    suspension.update(e);
+    suspension.update(e, breakpoints.isSectionBreakpointHit());
 
     connector.sendStoppedMessage(suspension);
     suspension.suspend();
@@ -169,7 +169,7 @@ public class WebDebugger extends TruffleInstrument implements SuspendedCallback 
   public void startServer(final Debugger dbg, final VM vm) {
     assert vm != null;
     this.vm = vm;
-    breakpoints = new Breakpoints(dbg, this);
+    breakpoints = new Breakpoints(dbg, this, instrumenter);
     connector = new FrontendConnector(breakpoints, instrumenter, this, jsonProcessor);
     connector.awaitClient();
   }
