@@ -1,7 +1,7 @@
 package tools.debugger.frontend;
 
 import java.util.ArrayList;
-import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 import com.oracle.truffle.api.debug.DebugStackFrame;
 import com.oracle.truffle.api.debug.SuspendedEvent;
@@ -22,8 +22,7 @@ import tools.concurrency.TracingActivityThread;
 import tools.debugger.FrontendConnector;
 import tools.debugger.entities.EntityType;
 import tools.debugger.entities.SteppingType;
-import tools.debugger.frontend.ApplicationThreadTask.Resume;
-import tools.debugger.frontend.ApplicationThreadTask.SendStackTrace;
+import tools.debugger.WebDebugger;
 import tools.debugger.message.VariablesRequest.FilterType;
 
 
@@ -39,22 +38,21 @@ import tools.debugger.message.VariablesRequest.FilterType;
 public class Suspension {
   public final long                                       activityId;
   private final Activity                                  activity;
-  private final TracingActivityThread                     activityThread;
-  private final ArrayBlockingQueue<ApplicationThreadTask> tasks;
+  private final LinkedBlockingQueue<ApplicationThreadTask> tasks;
 
+  private TracingActivityThread activityThread;
   private SuspendedEvent         suspendedEvent;
   private ApplicationThreadStack stack;
   private boolean sectionBreakpointHit;
 
-  public Suspension(final TracingActivityThread activityThread,
-      final Activity activity, final long activityId) {
-    this.activityThread = activityThread;
+  public Suspension(final Activity activity, final long activityId) {
     this.activity = activity;
     this.activityId = activityId;
-    this.tasks = new ArrayBlockingQueue<>(2);
+    this.tasks = new LinkedBlockingQueue<>();
   }
 
   public synchronized void update(final SuspendedEvent e, final boolean sectionBreakpointHit) {
+    this.activityThread = (TracingActivityThread) Thread.currentThread();
     this.sectionBreakpointHit = sectionBreakpointHit;
     this.suspendedEvent = e;
     this.stack = new ApplicationThreadStack(e, this);
@@ -119,8 +117,11 @@ public class Suspension {
   /**
    * Instruct the suspended thread to resume.
    */
-  public void resume() {
-    submitTask(new Resume());
+  public void resume(final SteppingType step) {
+    submitTask(() -> {
+      step.process(this);
+      return false;
+    });
   }
 
   /**
@@ -128,24 +129,29 @@ public class Suspension {
    */
   public void sendStackTrace(final int startFrame, final int levels,
       final int requestId, final FrontendConnector frontend) {
-    submitTask(new SendStackTrace(startFrame, levels, frontend, this, requestId));
+    submitInspection(() -> frontend.sendStackTrace(startFrame, levels, this, requestId));
   }
 
   public void sendScopes(final long frameId, final FrontendConnector frontend,
       final int requestId) {
-    frontend.sendScopes(frameId, this, requestId);
+    submitInspection(() -> frontend.sendScopes(frameId, this, requestId));
   }
 
   public void sendVariables(final long varRef, final FrontendConnector frontend,
       final int requestId, final FilterType filter, final Long start, final Long count) {
-    frontend.sendVariables(varRef, requestId, this, filter, start, count);
+    submitInspection(() -> frontend.sendVariables(varRef, requestId, this, filter, start, count));
   }
 
-  private void submitTask(final ApplicationThreadTask task) {
-    try {
-      tasks.put(task);
-    } catch (InterruptedException e) {
-      throw new RuntimeException(e);
+  private void submitInspection(final Runnable task) {
+    submitTask(() -> {
+      task.run();
+      return true;
+    });
+  }
+
+  private synchronized void submitTask(final ApplicationThreadTask task) {
+    if (suspendedEvent != null) {
+      tasks.add(task);
     }
   }
 
@@ -186,11 +192,14 @@ public class Suspension {
             }
           }
         }
-      } catch (InterruptedException e) { /* Just continue waiting */ }
+      } catch (InterruptedException e) { /* Just continue waiting */ } catch (RuntimeException e) {
+        WebDebugger.log("Error while processing a debugger command: " + e);
+      }
     }
     synchronized (this) {
       suspendedEvent = null;
       stack = null;
+      tasks.clear();
     }
   }
 

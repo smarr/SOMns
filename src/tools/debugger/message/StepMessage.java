@@ -24,7 +24,6 @@ public class StepMessage extends IncommingMessage {
   public void process(final FrontendConnector connector, final WebSocket conn) {
     Suspension susp = connector.getSuspension(activityId);
     assert susp != null : "Failed to get suspension for activityId: " + activityId;
-    step.process(susp);
-    susp.resume();
+    susp.resume(step);
   }
 }

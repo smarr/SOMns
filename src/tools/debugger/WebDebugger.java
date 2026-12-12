@@ -108,17 +108,16 @@ public class WebDebugger extends TruffleInstrument implements SuspendedCallback 
     breakpoints.prepareSteppingAfterNextRootNode();
   }
 
-  Suspension getSuspension(final long activityId) {
+  synchronized Suspension getSuspension(final long activityId) {
     return idToSuspension.get(activityId);
   }
 
-  private synchronized Suspension getSuspension(final Activity activity,
-      final TracingActivityThread activityThread) {
+  private synchronized Suspension getSuspension(final Activity activity) {
     Suspension suspension = activityToSuspension.get(activity);
     if (suspension == null) {
       long id = activity.getId();
       assert TraceData.isWithinJSIntValueRange(id);
-      suspension = new Suspension(activityThread, activity, id);
+      suspension = new Suspension(activity, id);
 
       activityToSuspension.put(activity, suspension);
       idToSuspension.put(id, suspension);
@@ -129,15 +128,13 @@ public class WebDebugger extends TruffleInstrument implements SuspendedCallback 
   private Suspension getSuspension() {
     Thread thread = Thread.currentThread();
     Activity current;
-    TracingActivityThread activityThread;
     if (thread instanceof TracingActivityThread) {
-      activityThread = (TracingActivityThread) thread;
-      current = activityThread.getActivity();
+      current = ((TracingActivityThread) thread).getActivity();
     } else {
       throw new RuntimeException(
           "Support for " + thread.getClass().getName() + " not yet implemented.");
     }
-    return getSuspension(current, activityThread);
+    return getSuspension(current);
   }
 
   @Override
