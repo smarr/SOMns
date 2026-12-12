@@ -4,6 +4,7 @@ import java.util.Map;
 
 import com.oracle.truffle.api.CallTarget;
 import com.oracle.truffle.api.CompilerDirectives;
+import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.Truffle;
 import com.oracle.truffle.api.TruffleOptions;
 import com.oracle.truffle.api.frame.VirtualFrame;
@@ -69,8 +70,13 @@ public abstract class AbstractGenericDispatchNode extends AbstractDispatchNode {
     // Won't use DNU caching here, because it is already a megamorphic node
     SArray argumentsArray = SArguments.getArgumentsWithoutReceiver(arguments);
     Object[] args = new Object[] {arguments[0], selector, argumentsArray};
-    CallTarget target = CachedDnuNode.getDnu(rcvrClass, selector, SomLanguage.getVM(call));
-    return call.call(target, args);
+    return call.call(lookupDnu(rcvrClass, selector, call), args);
+  }
+
+  @TruffleBoundary
+  private static CallTarget lookupDnu(final SClass rcvrClass, final SSymbol selector,
+      final IndirectCallNode call) {
+    return CachedDnuNode.getDnu(rcvrClass, selector, SomLanguage.getVM(call));
   }
 
   @Override
