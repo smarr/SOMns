@@ -53,7 +53,7 @@ class ActorDynamicMetricsTests usingPlatform: platform = Value (
       arr do: [:actor |
         actor <-: classMethod ] ].
 
-    (* Races... with completion of message sends *)
+    ^ (actorA <-: classMethod), (actorC <-: classMethod)
   )
 
   private promiseMessageSends = (
@@ -73,7 +73,7 @@ class ActorDynamicMetricsTests usingPlatform: platform = Value (
       arr do: [:actor |
         actor <-: instanceMethod ] ].
 
-    (* Races... with completion of message sends *)
+    ^ (actorA <-: instanceMethod), (actorC <-: instanceMethod)
   )
 
   (* There's no farRef version of this,
@@ -99,9 +99,9 @@ class ActorDynamicMetricsTests usingPlatform: platform = Value (
     (* block polymorphic *)
     blocks:: Array with: [:r | 10 ] with: [:r | 11 ] with: [:r | 12 ].
     blocks do: [:b |
-      actorA whenResolved: b ]
+      actorA whenResolved: b ].
 
-    (* Races... with completion of message sends *)
+    ^ (actorA whenResolved: [:r | 0 ]), (actorC whenResolved: [:r | 0 ])
   )
 
   private promiseCapture = (
@@ -118,7 +118,9 @@ class ActorDynamicMetricsTests usingPlatform: platform = Value (
     (* capturing *) promise:: actorA onError: [:ex | 4 ].
 
     (* not capturing *)       actorA whenResolved: [:r | 5 ] onError: [:ex | 6 ].
-    (* capturing *) promise:: actorA whenResolved: [:r | 7 ] onError: [:ex | 8 ]
+    (* capturing *) promise:: actorA whenResolved: [:r | 7 ] onError: [:ex | 8 ].
+
+    ^ (actorA <-: instanceMethod), promise
   )
 
   private explicitPromise = (
@@ -134,34 +136,29 @@ class ActorDynamicMetricsTests usingPlatform: platform = Value (
   )
 
   private promiseChains = (
-    | actorB = (actors createActorFromValue: ActorB) <-: new. |
-    actorB
+    | actorB = (actors createActorFromValue: ActorB) <-: new.
+      lastSend |
+
+    lastSend:: actorB
       <-: self
       <-: self
       <-: self
       <-: self.
 
-    (((actorB
+    ^ lastSend, (((actorB
       whenResolved: [:actor | actor ])
       whenResolved: [:actor | actor ])
-      whenResolved: [:actor | actor ]).
+      whenResolved: [:actor | actor ])
   )
 
   public main: args = (
-    | pp = actors createPromisePair. |
+    | completed |
 
     createActors.
-    farRefMessageSends.
-    promiseMessageSends.
-    promiseCallbacks.
-    promiseCapture.
-
+    completed:: farRefMessageSends, promiseMessageSends, promiseCallbacks, promiseCapture.
     explicitPromise.
 
-    promiseChains.
-
-    (* let's assume all of the execution takes much less than 500ms *)
-    actors after: 500 do: [ pp resolver resolve: 0 ].
-    ^ pp promise
+    (* Wait for the final message or callback in each scenario. *)
+    ^ (completed, promiseChains) whenResolved: [:results | 0 ]
   )
 )

@@ -1,78 +1,74 @@
 #!/bin/bash
-## Exit on first error
-if [ "$1" != "update" ]
-then
-  # quit on first error
-  set -e
-fi
+set -euo pipefail
 
-## Determine absolute path of script
-pushd `dirname $0` > /dev/null
-SCRIPT_PATH=`pwd`
-popd > /dev/null
-
-SOM_DIR=$SCRIPT_PATH/../..
-
-if [ "$1" = "--coverage" ]
-then
-  COVERAGE=""
-  echo Java coverage tracking not currently supported. JaCoCo crashes JDK17 at the moment.
-  # COVERAGE="--java-coverage $SOM_DIR/jacoco.exec "
-fi
-
-## create folder for new results
-mkdir -p $SCRIPT_PATH/results/
-
-## extract expected results
-tar --exclude='._*' -xf $SCRIPT_PATH/expected-results.tar.bz2 -C $SCRIPT_PATH/
-
+SCRIPT_PATH=$(cd "$(dirname "$0")" && pwd)
+SOM_DIR=$(cd "$SCRIPT_PATH/../.." && pwd)
+ARCHIVE=$SCRIPT_PATH/expected-results.tar.bz2
+UPDATE=false
 NEEDS_UPDATE=false
+case ${1:-} in
+  "") ;;
+  update) UPDATE=true ;;
+  --coverage) echo "Java coverage tracking is disabled." ;;
+  *) echo "Usage: $0 [update|--coverage]" >&2; exit 2 ;;
+esac
 
-# Coverage is collected during the benchmark runs, but is not a metrics fixture.
-COVERAGE_DIR=$(mktemp -d)
-COVERAGE_FILE=$COVERAGE_DIR/all.gcov
-trap 'rm -f "$COVERAGE_FILE"; rmdir "$COVERAGE_DIR"' EXIT
+WORK_DIR=$(mktemp -d)
+trap 'rm -rf "$WORK_DIR"' EXIT
+RESULTS=$WORK_DIR/results
+mkdir "$RESULTS"
+tar --exclude='._*' -xf "$ARCHIVE" -C "$WORK_DIR"
 
-function doDiff {
-  EXPECTED=$1
-  NEW=$2
+function runMetrics {
+  local report=$1
+  shift
+  echo "$@"
+  if ! "$SOM_DIR/som" -dm "-Ddm.metrics=$report" "-Ddm.output=$WORK_DIR/metrics.json" "$@" \
+      > "$WORK_DIR/run.log" 2>&1; then
+    cat "$WORK_DIR/run.log" >&2
+    return 1
+  fi
+  cat "$WORK_DIR/run.log"
+  # Worker failures can be logged even when the guest exits successfully.
+  if grep -Eq 'failed for instrument class|Uncaught exception' "$WORK_DIR/run.log"; then
+    return 1
+  fi
+  test -s "$report/method-activations.csv"
+}
 
-  diff -r $EXPECTED $NEW
-  if [ $? -ne 0 ]; then
-    NEEDS_UPDATE=true
+function compareFixture {
+  local workload=$1
+  if diff -r "$WORK_DIR/expected-results/$workload" "$RESULTS/$workload"; then
+    return 0
+  else
+    local status=$?
+    if $UPDATE && [[ $status == 1 ]]; then
+      NEEDS_UPDATE=true
+    else
+      return "$status"
+    fi
   fi
 }
 
 function runBenchmark {
-  BENCH=$1
-  HARNESS="$SOM_DIR/som -dm -Ddm.metrics=$SCRIPT_PATH/results/$BENCH \
-    $COVERAGE --coverage $COVERAGE_FILE \
-    -G $SOM_DIR/core-lib/Benchmarks/Harness.ns"
-  echo $HARNESS $@
-  $HARNESS $@
-
-  doDiff $SCRIPT_PATH/expected-results/$BENCH $SCRIPT_PATH/results/$BENCH
+  local bench=$1
+  runMetrics "$RESULTS/$bench" --coverage "$WORK_DIR/all.gcov" \
+    -G "$SOM_DIR/core-lib/Benchmarks/Harness.ns" "$@"
+  compareFixture "$bench"
 }
 
 function runActorBenchmark {
-  BENCH=$1
-  HARNESS="$SOM_DIR/som -dm -t1 -Ddm.metrics=$SCRIPT_PATH/results/$BENCH \
-    $COVERAGE --coverage $COVERAGE_FILE \
-    -G $SOM_DIR/core-lib/Benchmarks/AsyncHarness.ns Savina."
-  echo ${HARNESS}$@
-  ${HARNESS}$@
-
-  doDiff $SCRIPT_PATH/expected-results/$BENCH $SCRIPT_PATH/results/$BENCH
+  local bench=$1
+  shift
+  runMetrics "$RESULTS/$bench" --coverage "$WORK_DIR/all.gcov" \
+    -G "$SOM_DIR/core-lib/Benchmarks/AsyncHarness.ns" "Savina.$bench" "$@"
+  compareFixture "$bench"
 }
 
 function runTest {
-  TEST=$1
-  HARNESS="$SOM_DIR/som -dm -t1 -Ddm.metrics=$SCRIPT_PATH/results/$TEST \
-    -G $SCRIPT_PATH/$TEST.ns"
-  echo $HARNESS $@
-  $HARNESS $@
-
-  doDiff $SCRIPT_PATH/expected-results/$TEST $SCRIPT_PATH/results/$TEST
+  local test=$1
+  runMetrics "$RESULTS/$test" -G "$SCRIPT_PATH/$test.ns" "$@"
+  compareFixture "$test"
 }
 
 runTest ActorDynamicMetricsTests
@@ -131,12 +127,13 @@ runActorBenchmark AStarSearch              1 0 100:10
 runActorBenchmark NQueens                  1 0 20:8:4
 
 
-if [ "$1" = "update" ] && [ "$NEEDS_UPDATE" = true ]
-then
-  ## move old results out of the way, and new results to expected folder
-  rm -Rf $SCRIPT_PATH/old-results
-  mv $SCRIPT_PATH/expected-results $SCRIPT_PATH/old-results
-  mv $SCRIPT_PATH/results $SCRIPT_PATH/expected-results
-  ## update the archive
-  tar --exclude='._*' -cjf $SCRIPT_PATH/expected-results.tar.bz2 -C $SCRIPT_PATH expected-results
+if $UPDATE && $NEEDS_UPDATE; then
+  mv "$WORK_DIR/expected-results" "$WORK_DIR/previous-results"
+  mv "$RESULTS" "$WORK_DIR/expected-results"
+  # Stage next to the original so a failed run cannot replace the archive.
+  archive_tmp=$(mktemp "$SCRIPT_PATH/.expected-results.XXXXXXXX")
+  trap 'rm -rf "$WORK_DIR"; rm -f "$archive_tmp"' EXIT
+  tar --exclude='._*' -cjf "$archive_tmp" -C "$WORK_DIR" expected-results
+  chmod 644 "$archive_tmp"
+  mv "$archive_tmp" "$ARCHIVE"
 fi
