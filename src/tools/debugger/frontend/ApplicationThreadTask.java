@@ -1,6 +1,5 @@
 package tools.debugger.frontend;
 
-
 /** A task run by the suspended guest thread on behalf of the debugger frontend. */
 @FunctionalInterface
 interface ApplicationThreadTask {

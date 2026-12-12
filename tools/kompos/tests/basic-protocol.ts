@@ -303,7 +303,10 @@ describe("Basic Protocol", function() {
       const breakpoint = createSectionBreakpointData(PING_PONG_URI, 23, 14, 3,
         BT.MSG_SENDER, true);
       conn = new TestConnection();
-      ctrl = new HandleStoppedAndGetStackTrace([breakpoint], conn, conn.fullyConnected, 4);
+      const wrongLength = createSectionBreakpointData(PING_PONG_URI, 95, 16, 4,
+        BT.MSG_SENDER, true);
+      ctrl = new HandleStoppedAndGetStackTrace([wrongLength, breakpoint],
+        conn, conn.fullyConnected, 4);
     });
 
     after(closeConnectionAfterSuite);

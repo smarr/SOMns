@@ -36,14 +36,14 @@ import tools.debugger.message.VariablesRequest.FilterType;
  * stack and obtain the relevant data for the debugger.
  */
 public class Suspension {
-  public final long                                       activityId;
-  private final Activity                                  activity;
+  public final long                                        activityId;
+  private final Activity                                   activity;
   private final LinkedBlockingQueue<ApplicationThreadTask> tasks;
 
-  private TracingActivityThread activityThread;
+  private TracingActivityThread  activityThread;
   private SuspendedEvent         suspendedEvent;
   private ApplicationThreadStack stack;
-  private boolean sectionBreakpointHit;
+  private boolean                breakpointHit;
 
   public Suspension(final Activity activity, final long activityId) {
     this.activity = activity;
@@ -51,15 +51,15 @@ public class Suspension {
     this.tasks = new LinkedBlockingQueue<>();
   }
 
-  public synchronized void update(final SuspendedEvent e, final boolean sectionBreakpointHit) {
+  public synchronized void update(final SuspendedEvent e, final boolean breakpointHit) {
     this.activityThread = (TracingActivityThread) Thread.currentThread();
-    this.sectionBreakpointHit = sectionBreakpointHit;
+    this.breakpointHit = breakpointHit;
     this.suspendedEvent = e;
     this.stack = new ApplicationThreadStack(e, this);
   }
 
   public synchronized boolean isBreakpointHit() {
-    return sectionBreakpointHit || !suspendedEvent.getBreakpoints().isEmpty();
+    return breakpointHit;
   }
 
   public synchronized ArrayList<DebugStackFrame> getStackFrames() {
@@ -139,7 +139,8 @@ public class Suspension {
 
   public void sendVariables(final long varRef, final FrontendConnector frontend,
       final int requestId, final FilterType filter, final Long start, final Long count) {
-    submitInspection(() -> frontend.sendVariables(varRef, requestId, this, filter, start, count));
+    submitInspection(
+        () -> frontend.sendVariables(varRef, requestId, this, filter, start, count));
   }
 
   private void submitInspection(final Runnable task) {

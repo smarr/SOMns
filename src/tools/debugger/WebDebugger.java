@@ -139,8 +139,17 @@ public class WebDebugger extends TruffleInstrument implements SuspendedCallback 
 
   @Override
   public void onSuspend(final SuspendedEvent e) {
+    if (breakpoints.prepareRootReturn(e)) {
+      return;
+    }
+
+    boolean breakpointHit = breakpoints.isBreakpointHit(e);
+    if (!breakpointHit && !e.getBreakpoints().isEmpty() && !e.isStep()) {
+      return;
+    }
+
     Suspension suspension = getSuspension();
-    suspension.update(e, breakpoints.isSectionBreakpointHit());
+    suspension.update(e, breakpointHit);
 
     connector.sendStoppedMessage(suspension);
     suspension.suspend();

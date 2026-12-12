@@ -1,7 +1,10 @@
 package tools.debugger.session;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.oracle.truffle.api.RootCallTarget;
 import com.oracle.truffle.api.Truffle;
@@ -9,22 +12,27 @@ import com.oracle.truffle.api.debug.Breakpoint;
 import com.oracle.truffle.api.debug.Debugger;
 import com.oracle.truffle.api.debug.DebuggerSession;
 import com.oracle.truffle.api.debug.SourceElement;
+import com.oracle.truffle.api.debug.StepConfig;
 import com.oracle.truffle.api.debug.SuspendAnchor;
+import com.oracle.truffle.api.debug.SuspendedEvent;
 import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.instrumentation.EventBinding;
 import com.oracle.truffle.api.instrumentation.EventContext;
 import com.oracle.truffle.api.instrumentation.ExecutionEventListener;
-import com.oracle.truffle.api.instrumentation.ExecutionEventNode;
+import com.oracle.truffle.api.instrumentation.InstrumentableNode;
 import com.oracle.truffle.api.instrumentation.Instrumenter;
+import com.oracle.truffle.api.instrumentation.SourceFilter;
 import com.oracle.truffle.api.instrumentation.SourceSectionFilter;
 import com.oracle.truffle.api.instrumentation.StandardTags.RootTag;
 import com.oracle.truffle.api.instrumentation.Tag;
 import com.oracle.truffle.api.nodes.Node;
+import com.oracle.truffle.api.source.Source;
 import com.oracle.truffle.api.source.SourceSection;
 
 import bd.source.FullSourceCoordinate;
 import bd.source.SourceCoordinate;
 import som.VM;
+import som.interpreter.SomLanguage;
 import som.interpreter.actors.ReceivedRootNode;
 import som.vm.VmSettings;
 import tools.concurrency.Tags.ExpressionBreakpoint;
@@ -37,11 +45,21 @@ import tools.debugger.nodes.DisabledBreakpointNode;
 
 public class Breakpoints {
 
-  private final DebuggerSession debuggerSession;
-  private final Instrumenter instrumenter;
-  private final Map<SectionBreakpoint, EventBinding<?>> sectionBreakpoints = new HashMap<>();
-  private final ThreadLocal<Boolean> sectionBreakpointHit = new ThreadLocal<>();
-  private final ThreadLocal<RootStep> rootStep = new ThreadLocal<>();
+  private final DebuggerSession                          debuggerSession;
+  private final Instrumenter                             instrumenter;
+  private final Map<SectionBreakpoint, EventBinding<?>>  sectionBindings     = new HashMap<>();
+  private final Map<SectionBreakpoint, List<Breakpoint>> sectionBreakpoints  = new HashMap<>();
+  private final Map<Breakpoint, Class<? extends Tag>>    sectionTags         =
+      new ConcurrentHashMap<>();
+  private final ThreadLocal<SuspendAnchor>               rootStep            =
+      new ThreadLocal<>();
+  private final ThreadLocal<Boolean>                     preparingRootReturn =
+      new ThreadLocal<>();
+  private static final StepConfig                        ROOT_RETURN         =
+      StepConfig.newBuilder()
+                .sourceElements(SourceElement.ROOT)
+                .suspendAnchors(SourceElement.ROOT, SuspendAnchor.AFTER)
+                .build();
 
   /**
    * Breakpoints directly managed by Truffle.
@@ -56,68 +74,52 @@ public class Breakpoints {
     this.instrumenter = instrumenter;
     this.truffleBreakpoints = new HashMap<>();
     this.breakpoints = new HashMap<>();
+    // Arm a suspension at the root before the debugger's own entry listener runs.
+    instrumenter.attachExecutionEventListener(
+        SourceSectionFilter.newBuilder().tagIs(RootTag.class).includeInternal(false).build(),
+        new RootStepListener());
     this.debuggerSession =
         debugger.startSession(webDebugger, SourceElement.STATEMENT, SourceElement.ROOT);
-    instrumenter.attachExecutionEventListener(
-        SourceSectionFilter.newBuilder().tagIs(RootTag.class).build(), new RootStepListener());
   }
 
   public void prepareSteppingUntilNextRootNode() {
-    rootStep.set(new RootStep(SuspendAnchor.BEFORE));
+    rootStep.set(SuspendAnchor.BEFORE);
   }
 
   public void prepareSteppingAfterNextRootNode() {
-    rootStep.set(new RootStep(SuspendAnchor.AFTER));
-  }
-
-  private static final class RootStep {
-    private final SuspendAnchor anchor;
-    private int depth;
-
-    RootStep(final SuspendAnchor anchor) {
-      this.anchor = anchor;
-    }
+    rootStep.set(SuspendAnchor.AFTER);
   }
 
   private final class RootStepListener implements ExecutionEventListener {
     @Override
     public void onEnter(final EventContext context, final VirtualFrame frame) {
-      RootStep step = rootStep.get();
-      if (step != null) {
-        step.depth += 1;
-        if (step.anchor == SuspendAnchor.BEFORE) {
-          suspend(context);
+      SuspendAnchor anchor = rootStep.get();
+      if (anchor != null) {
+        rootStep.remove();
+        if (anchor == SuspendAnchor.AFTER) {
+          preparingRootReturn.set(true);
         }
+        debuggerSession.suspend(Thread.currentThread());
       }
     }
 
     @Override
     public void onReturnValue(final EventContext context, final VirtualFrame frame,
-        final Object result) {
-      onExit(context);
-    }
+        final Object result) {}
 
     @Override
     public void onReturnExceptional(final EventContext context, final VirtualFrame frame,
-        final Throwable error) {
-      onExit(context);
-    }
+        final Throwable error) {}
+  }
 
-    private void onExit(final EventContext context) {
-      RootStep step = rootStep.get();
-      if (step != null && step.depth > 0) {
-        step.depth -= 1;
-        if (step.depth == 0 && step.anchor == SuspendAnchor.AFTER) {
-          suspend(context);
-        }
-      }
+  /** Use Truffle's normal step machinery to preserve the return anchor and stack frames. */
+  public boolean prepareRootReturn(final SuspendedEvent event) {
+    if (Boolean.TRUE.equals(preparingRootReturn.get())) {
+      preparingRootReturn.remove();
+      event.prepareStepOver(ROOT_RETURN);
+      return true;
     }
-
-    private void suspend(final EventContext context) {
-      rootStep.remove();
-      Node node = context.getInstrumentedNode();
-      debuggerSession.suspendHere(node);
-    }
+    return false;
   }
 
   public synchronized void addOrUpdate(final LineBreakpoint bId) {
@@ -160,69 +162,82 @@ public class Breakpoints {
 
   private void installSectionBreakpoint(final SectionBreakpoint bId,
       final Class<? extends Tag> tag, final SuspendAnchor anchor) {
-    EventBinding<?> binding = sectionBreakpoints.get(bId);
     if (!bId.isEnabled()) {
+      EventBinding<?> binding = sectionBindings.remove(bId);
       if (binding != null) {
+        for (Breakpoint breakpoint : sectionBreakpoints.remove(bId)) {
+          breakpoint.dispose();
+          sectionTags.remove(breakpoint);
+        }
         binding.dispose();
-        sectionBreakpoints.remove(bId);
       }
       return;
     }
-    if (binding != null) {
+    if (sectionBindings.containsKey(bId)) {
       return;
     }
 
     FullSourceCoordinate coord = bId.getCoordinate();
-    SourceSectionFilter filter = SourceSectionFilter.newBuilder()
-        .sourceIs(source -> coord.uri.equals(source.getURI())).tagIs(tag).build();
-    sectionBreakpoints.put(bId, instrumenter.attachExecutionEventFactory(filter, context -> {
-      if (!coord.equals(SourceCoordinate.createFull(context.getInstrumentedSourceSection()))) {
-        return null;
+    List<Breakpoint> installed = new ArrayList<>();
+    sectionBreakpoints.put(bId, installed);
+    SourceFilter filter = SourceFilter.newBuilder()
+                                      .sourceIs(source -> coord.uri.equals(source.getURI()))
+                                      .build();
+    sectionBindings.put(bId, instrumenter.attachLoadSourceListener(filter, event -> {
+      synchronized (Breakpoints.this) {
+        if (sectionBreakpoints.get(bId) == installed) {
+          installForSource(event.getSource(), coord, tag, anchor, installed);
+        }
       }
-      return new ExecutionEventNode() {
-        @Override
-        protected void onEnter(final VirtualFrame frame) {
-          if (anchor == SuspendAnchor.BEFORE) {
-            suspend();
-          }
-        }
+    }, true));
+  }
 
-        @Override
-        protected void onReturnValue(final VirtualFrame frame, final Object result) {
-          if (anchor == SuspendAnchor.AFTER) {
-            suspend();
-          }
-        }
+  private void installForSource(final Source source, final FullSourceCoordinate coord,
+      final Class<? extends Tag> tag, final SuspendAnchor anchor,
+      final List<Breakpoint> installed) {
+    if (coord.startLine < 1 || coord.startColumn < 1 || coord.charLength < 0
+        || coord.startLine > source.getLineCount()
+        || coord.startColumn > source.getLineLength(coord.startLine) + 1) {
+      return;
+    }
+    int start = source.getLineStartOffset(coord.startLine) + coord.startColumn - 1;
+    if (coord.charLength > source.getLength() - start) {
+      return;
+    }
 
-        @Override
-        protected void onReturnExceptional(final VirtualFrame frame, final Throwable error) {
-          if (anchor == SuspendAnchor.AFTER) {
-            suspend();
-          }
-        }
-
-        private void suspend() {
-          if (tag != RootTag.class || calledByReceivedRoot()) {
-            sectionBreakpointHit.set(true);
-            try {
-              debuggerSession.suspendHere(context.getInstrumentedNode());
-            } finally {
-              sectionBreakpointHit.remove();
-            }
-          }
-        }
-      };
-    }));
+    SourceSection section = source.createSection(start, coord.charLength);
+    Breakpoint.Builder builder = Breakpoint.newBuilder(section).suspendAnchor(anchor);
+    if (tag == RootTag.class) {
+      builder.sourceElements(SourceElement.ROOT);
+    } else {
+      builder.sourceElements(SourceElement.EXPRESSION, SourceElement.STATEMENT);
+    }
+    Breakpoint breakpoint = builder.build();
+    sectionTags.put(breakpoint, tag);
+    debuggerSession.install(breakpoint);
+    installed.add(breakpoint);
   }
 
   private static boolean calledByReceivedRoot() {
     RootCallTarget caller = (RootCallTarget) Truffle.getRuntime()
-        .iterateFrames(frame -> frame.getCallTarget(), 1);
+                                                    .iterateFrames(
+                                                        frame -> frame.getCallTarget(), 1);
     return caller != null && caller.getRootNode() instanceof ReceivedRootNode;
   }
 
-  public boolean isSectionBreakpointHit() {
-    return Boolean.TRUE.equals(sectionBreakpointHit.get());
+  public boolean isBreakpointHit(final SuspendedEvent event) {
+    for (Breakpoint breakpoint : event.getBreakpoints()) {
+      Class<? extends Tag> tag = sectionTags.get(breakpoint);
+      if (tag == null) {
+        return true;
+      }
+      Node node = event.getTopStackFrame().getRawNode(SomLanguage.class);
+      if (node instanceof InstrumentableNode instrumentable && instrumentable.hasTag(tag)
+          && (tag != RootTag.class || calledByReceivedRoot())) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public synchronized BreakpointEnabling getBreakpoint(

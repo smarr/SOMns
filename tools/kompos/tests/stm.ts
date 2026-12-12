@@ -59,14 +59,12 @@ const steppingTests: Test[] = [
         }]
       },
       {
-        // TODO: this is a point were truffle now stops,
-        // but we should try to get rid of it.
-        // not entirely sure how to solve this, so, included for now
+        // Upstream Truffle reports the enclosing method when returning from the atomic block.
         type: ST.STEP_OVER,
         activity: "main",
         stops: [{
-          line: 43,
-          methodName: "STM>>#main:",
+          line: 10,
+          methodName: "STM>>#doCount:id:",
           stackHeight: 6,
           activity: "main"
         }]

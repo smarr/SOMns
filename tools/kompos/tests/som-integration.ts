@@ -1,5 +1,6 @@
 import { expect } from "chai";
 import { spawn } from "child_process";
+import { ScopesResponse, VariablesResponse } from "../src/messages";
 import {
   SOM, HandleStoppedAndGetStackTrace, TestConnection, execSom,
   expectStack
@@ -45,9 +46,25 @@ describe("Stack trace output", () => {
   });
 });
 
+class InspectSuspendedMethod extends HandleStoppedAndGetStackTrace {
+  private resolveVariables: (response: VariablesResponse) => void;
+  public readonly variables = new Promise<VariablesResponse>(resolve => {
+    this.resolveVariables = resolve;
+  });
+
+  public onScopes(response: ScopesResponse) {
+    expect(response.scopes.map(scope => scope.name)).to.include("Locals");
+    this.vmConnection.requestVariables(response.scopes[0].variablesReference);
+  }
+
+  public onVariables(response: VariablesResponse) {
+    this.resolveVariables(response);
+  }
+}
+
 describe("Language Debugger Integration", function() {
   let conn: TestConnection;
-  let ctrl: HandleStoppedAndGetStackTrace;
+  let ctrl: InspectSuspendedMethod;
 
   const closeConnectionAfterSuite = (done) => {
     conn.fullyConnected.then(_ => { conn.close(done); });
@@ -57,7 +74,7 @@ describe("Language Debugger Integration", function() {
   describe("execute `1 halt` and get suspended event", () => {
     before("Start SOMns and Connect", () => {
       conn = new TestConnection(["halt"]);
-      ctrl = new HandleStoppedAndGetStackTrace([], conn, conn.fullyConnected);
+      ctrl = new InspectSuspendedMethod([], conn, conn.fullyConnected);
     });
 
     after(closeConnectionAfterSuite);
@@ -66,6 +83,13 @@ describe("Language Debugger Integration", function() {
       return ctrl.stackPs[0].then(msg => {
         expectStack(msg.stackFrames, 6, "PingPong>>#testHalt", 106);
       });
+    });
+
+    it("should read variables in the suspended frame", async () => {
+      const stack = await ctrl.stackPs[0];
+      conn.requestScope(stack.stackFrames[0].id);
+      const response = await ctrl.variables;
+      expect(response.variables.map(variable => variable.name)).to.include("self");
     });
   });
 });
