@@ -28,6 +28,11 @@ tar --exclude='._*' -xf $SCRIPT_PATH/expected-results.tar.bz2 -C $SCRIPT_PATH/
 
 NEEDS_UPDATE=false
 
+# Coverage is collected during the benchmark runs, but is not a metrics fixture.
+COVERAGE_DIR=$(mktemp -d)
+COVERAGE_FILE=$COVERAGE_DIR/all.gcov
+trap 'rm -f "$COVERAGE_FILE"; rmdir "$COVERAGE_DIR"' EXIT
+
 function doDiff {
   EXPECTED=$1
   NEW=$2
@@ -41,7 +46,7 @@ function doDiff {
 function runBenchmark {
   BENCH=$1
   HARNESS="$SOM_DIR/som -dm -Ddm.metrics=$SCRIPT_PATH/results/$BENCH \
-    $COVERAGE --coverage $SOM_DIR/all.gcov \
+    $COVERAGE --coverage $COVERAGE_FILE \
     -G $SOM_DIR/core-lib/Benchmarks/Harness.ns"
   echo $HARNESS $@
   $HARNESS $@
@@ -52,7 +57,7 @@ function runBenchmark {
 function runActorBenchmark {
   BENCH=$1
   HARNESS="$SOM_DIR/som -dm -t1 -Ddm.metrics=$SCRIPT_PATH/results/$BENCH \
-    $COVERAGE --coverage $SOM_DIR/all.gcov \
+    $COVERAGE --coverage $COVERAGE_FILE \
     -G $SOM_DIR/core-lib/Benchmarks/AsyncHarness.ns Savina."
   echo ${HARNESS}$@
   ${HARNESS}$@
