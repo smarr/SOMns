@@ -1,7 +1,5 @@
 package som.interpreter.objectstorage;
 
-import java.lang.reflect.Field;
-
 import com.oracle.truffle.api.CompilerAsserts;
 import com.oracle.truffle.api.CompilerDirectives.CompilationFinal;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
@@ -11,8 +9,6 @@ import som.compiler.MixinDefinition.SlotDefinition;
 import som.vmobjects.SObject;
 import som.vmobjects.SObject.SImmutableObject;
 import som.vmobjects.SObject.SMutableObject;
-import sun.misc.Unsafe;
-import tools.UnsafeUtil;
 
 
 /**
@@ -26,21 +22,8 @@ import tools.UnsafeUtil;
  * {@link SMutableObject}.
  */
 public abstract class StorageAccessor {
-  private static final Unsafe unsafe = UnsafeUtil.load();
-
   private static final int MAX_OBJECT_FIELDS = 50;
   private static final int MAX_PRIM_FIELDS   = 30;
-
-  private static final long SMO_PRIM_FIELD_1_OFFSET = getFieldOffset("primField1");
-  private static final long SMO_PRIM_FIELD_2_OFFSET = getFieldOffset("primField2");
-  private static final long SMO_PRIM_FIELD_3_OFFSET = getFieldOffset("primField3");
-  private static final long SMO_PRIM_FIELD_4_OFFSET = getFieldOffset("primField4");
-  private static final long SMO_PRIM_FIELD_5_OFFSET = getFieldOffset("primField5");
-  private static final long SMO_FIELD_1_OFFSET      = getFieldOffset("field1");
-  private static final long SMO_FIELD_2_OFFSET      = getFieldOffset("field2");
-  private static final long SMO_FIELD_3_OFFSET      = getFieldOffset("field3");
-  private static final long SMO_FIELD_4_OFFSET      = getFieldOffset("field4");
-  private static final long SMO_FIELD_5_OFFSET      = getFieldOffset("field5");
 
   @CompilationFinal(
       dimensions = 1) private static final AbstractObjectAccessor[]                  objAccessors  =
@@ -48,15 +31,6 @@ public abstract class StorageAccessor {
   @CompilationFinal(
       dimensions = 1) private static final AbstractPrimitiveAccessor[]               primAccessors =
           new AbstractPrimitiveAccessor[MAX_PRIM_FIELDS];
-
-  private static long getFieldOffset(final String fieldName) {
-    try {
-      Field field = SMutableObject.class.getDeclaredField(fieldName);
-      return unsafe.objectFieldOffset(field);
-    } catch (NoSuchFieldException | SecurityException e) {
-      throw new RuntimeException(e);
-    }
-  }
 
   public static AbstractObjectAccessor getObjectAccessor(final int idx) {
     assert idx < MAX_OBJECT_FIELDS
@@ -77,7 +51,7 @@ public abstract class StorageAccessor {
   }
 
   /**
-   * Initialize field accessors with the offsets in the S*Object classes.
+   * Initialize field accessors for the mutable and immutable object classes.
    */
   @TruffleBoundary
   public static void initAccessors() {
@@ -90,22 +64,18 @@ public abstract class StorageAccessor {
   }
 
   private static void initObjectAccessors() {
-    objAccessors[0] = new DirectObjectAccessor(SMO_FIELD_1_OFFSET);
-    objAccessors[1] = new DirectObjectAccessor(SMO_FIELD_2_OFFSET);
-    objAccessors[2] = new DirectObjectAccessor(SMO_FIELD_3_OFFSET);
-    objAccessors[3] = new DirectObjectAccessor(SMO_FIELD_4_OFFSET);
-    objAccessors[4] = new DirectObjectAccessor(SMO_FIELD_5_OFFSET);
+    for (int i = 0; i < SObject.NUM_OBJECT_FIELDS; i++) {
+      objAccessors[i] = new DirectObjectAccessor(i);
+    }
     for (int i = SObject.NUM_OBJECT_FIELDS; i < MAX_OBJECT_FIELDS; i += 1) {
       objAccessors[i] = new ExtensionObjectAccessor(i);
     }
   }
 
   private static void initPrimitiveAccessors() {
-    primAccessors[0] = new DirectPrimitiveAccessor(SMO_PRIM_FIELD_1_OFFSET, 0);
-    primAccessors[1] = new DirectPrimitiveAccessor(SMO_PRIM_FIELD_2_OFFSET, 1);
-    primAccessors[2] = new DirectPrimitiveAccessor(SMO_PRIM_FIELD_3_OFFSET, 2);
-    primAccessors[3] = new DirectPrimitiveAccessor(SMO_PRIM_FIELD_4_OFFSET, 3);
-    primAccessors[4] = new DirectPrimitiveAccessor(SMO_PRIM_FIELD_5_OFFSET, 4);
+    for (int i = 0; i < SObject.NUM_PRIMITIVE_FIELDS; i++) {
+      primAccessors[i] = new DirectPrimitiveAccessor(i);
+    }
     for (int i = SObject.NUM_PRIMITIVE_FIELDS; i < MAX_PRIM_FIELDS; i += 1) {
       primAccessors[i] = new ExtensionPrimitiveAccessor(i);
     }
@@ -118,21 +88,21 @@ public abstract class StorageAccessor {
   }
 
   public static final class DirectObjectAccessor extends AbstractObjectAccessor {
-    private final long fieldOffset;
+    private final int index;
 
-    private DirectObjectAccessor(final long fieldOffset) {
-      this.fieldOffset = fieldOffset;
+    private DirectObjectAccessor(final int index) {
+      this.index = index;
     }
 
     @Override
     public Object read(final SObject obj) {
-      return unsafe.getObject(obj, fieldOffset);
+      return obj.readFixedObjectField(index);
     }
 
     @Override
     public void write(final SObject obj, final Object value) {
       assert value != null;
-      unsafe.putObject(obj, fieldOffset, value);
+      obj.writeFixedObjectField(index, value);
     }
   }
 
@@ -191,31 +161,31 @@ public abstract class StorageAccessor {
   }
 
   public static final class DirectPrimitiveAccessor extends AbstractPrimitiveAccessor {
-    private final long offset;
+    private final int index;
 
-    private DirectPrimitiveAccessor(final long fieldOffset, final int fieldIdx) {
-      super(fieldIdx);
-      offset = fieldOffset;
+    private DirectPrimitiveAccessor(final int index) {
+      super(index);
+      this.index = index;
     }
 
     @Override
     public long readLong(final SObject obj) {
-      return unsafe.getLong(obj, offset);
+      return obj.readFixedPrimitiveField(index);
     }
 
     @Override
     public double readDouble(final SObject obj) {
-      return unsafe.getDouble(obj, offset);
+      return Double.longBitsToDouble(readLong(obj));
     }
 
     @Override
     public void write(final SObject obj, final long value) {
-      unsafe.putLong(obj, offset, value);
+      obj.writeFixedPrimitiveField(index, value);
     }
 
     @Override
     public void write(final SObject obj, final double value) {
-      unsafe.putDouble(obj, offset, value);
+      write(obj, Double.doubleToRawLongBits(value));
     }
   }
 

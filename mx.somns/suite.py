@@ -156,7 +156,6 @@ suite = {
                 "java.logging",
                 "java.management",
                 "jdk.management",
-                "jdk.unsupported",
                 "jdk.httpserver",
             ],
             "checkstyleVersion": "13.8.0",

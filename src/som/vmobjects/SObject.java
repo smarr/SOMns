@@ -96,6 +96,54 @@ public abstract class SObject extends SObjectWithClass {
     @CompilationFinal protected boolean isValue;
 
     @Override
+    public Object readFixedObjectField(final int index) {
+      return switch (index) {
+        case 0 -> field1;
+        case 1 -> field2;
+        case 2 -> field3;
+        case 3 -> field4;
+        case 4 -> field5;
+        default -> throw new AssertionError(index);
+      };
+    }
+
+    @Override
+    public void writeFixedObjectField(final int index, final Object value) {
+      switch (index) {
+        case 0 -> field1 = value;
+        case 1 -> field2 = value;
+        case 2 -> field3 = value;
+        case 3 -> field4 = value;
+        case 4 -> field5 = value;
+        default -> throw new AssertionError(index);
+      }
+    }
+
+    @Override
+    public long readFixedPrimitiveField(final int index) {
+      return switch (index) {
+        case 0 -> primField1;
+        case 1 -> primField2;
+        case 2 -> primField3;
+        case 3 -> primField4;
+        case 4 -> primField5;
+        default -> throw new AssertionError(index);
+      };
+    }
+
+    @Override
+    public void writeFixedPrimitiveField(final int index, final long value) {
+      switch (index) {
+        case 0 -> primField1 = value;
+        case 1 -> primField2 = value;
+        case 2 -> primField3 = value;
+        case 3 -> primField4 = value;
+        case 4 -> primField5 = value;
+        default -> throw new AssertionError(index);
+      }
+    }
+
+    @Override
     protected void resetFields() {
       field1 = field2 = field3 = field4 = field5 = null;
       primField1 = primField2 = primField3 = primField4 = primField5 = Long.MIN_VALUE;
@@ -148,6 +196,54 @@ public abstract class SObject extends SObjectWithClass {
       this.primField3 = old.primField3;
       this.primField4 = old.primField4;
       this.primField5 = old.primField5;
+    }
+
+    @Override
+    public Object readFixedObjectField(final int index) {
+      return switch (index) {
+        case 0 -> field1;
+        case 1 -> field2;
+        case 2 -> field3;
+        case 3 -> field4;
+        case 4 -> field5;
+        default -> throw new AssertionError(index);
+      };
+    }
+
+    @Override
+    public void writeFixedObjectField(final int index, final Object value) {
+      switch (index) {
+        case 0 -> field1 = value;
+        case 1 -> field2 = value;
+        case 2 -> field3 = value;
+        case 3 -> field4 = value;
+        case 4 -> field5 = value;
+        default -> throw new AssertionError(index);
+      }
+    }
+
+    @Override
+    public long readFixedPrimitiveField(final int index) {
+      return switch (index) {
+        case 0 -> primField1;
+        case 1 -> primField2;
+        case 2 -> primField3;
+        case 3 -> primField4;
+        case 4 -> primField5;
+        default -> throw new AssertionError(index);
+      };
+    }
+
+    @Override
+    public void writeFixedPrimitiveField(final int index, final long value) {
+      switch (index) {
+        case 0 -> primField1 = value;
+        case 1 -> primField2 = value;
+        case 2 -> primField3 = value;
+        case 3 -> primField4 = value;
+        case 4 -> primField5 = value;
+        default -> throw new AssertionError(index);
+      }
     }
 
     @Override
@@ -329,6 +425,14 @@ public abstract class SObject extends SObjectWithClass {
     // assert clazz.getLayoutForInstances() == objectLayout;
     return objectLayout;
   }
+
+  public abstract Object readFixedObjectField(int index);
+
+  public abstract void writeFixedObjectField(int index, Object value);
+
+  public abstract long readFixedPrimitiveField(int index);
+
+  public abstract void writeFixedPrimitiveField(int index, long value);
 
   public final long[] getExtendedPrimFields() {
     return extensionPrimFields;
