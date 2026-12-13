@@ -279,6 +279,7 @@ public final class SomLanguage extends TruffleLanguage<VM> {
   }
 
   @Override
+  @SuppressWarnings("removal") // Convert intentional exits during parsing to the existing host error.
   protected CallTarget parse(final ParsingRequest request) throws IOException {
     Source code = request.getSource();
     if (code.getCharacters().equals(START_SOURCE) && code.getName().equals(START_SOURCE)) {

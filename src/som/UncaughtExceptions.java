@@ -17,6 +17,7 @@ public final class UncaughtExceptions implements UncaughtExceptionHandler {
   }
 
   @Override
+  @SuppressWarnings("removal") // An intentional exit already signalled the main thread.
   public void uncaughtException(final Thread t, final Throwable e) {
     if (e instanceof ThreadDeath) {
       // Ignore those, we already signaled an error
