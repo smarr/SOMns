@@ -138,7 +138,7 @@ public final class MixinBuilder extends ScopeBuilder<MixinScope> {
       final SSymbol name, final SourceSection nameSection,
       final StructuralProbe<SSymbol, MixinDefinition, SInvokable, SlotDefinition, Variable> structuralProbe,
       final SomLanguage language) {
-    super(outer, outer == null ? null : outer.getScope());
+    super(outer, new MixinScope(outer == null ? null : outer.getScope()));
     this.name = name;
     this.nameSection = nameSection;
     this.mixinId = new MixinDefinitionId(name);
@@ -146,7 +146,7 @@ public final class MixinBuilder extends ScopeBuilder<MixinScope> {
     this.classSide = false;
     this.language = language;
 
-    this.classScope = createScope(scope);
+    this.classScope = new MixinScope(scope);
 
     this.initializer = new MethodBuilder(this, structuralProbe);
     this.primaryFactoryMethod =
@@ -163,11 +163,6 @@ public final class MixinBuilder extends ScopeBuilder<MixinScope> {
     MixinDefinitionError(final String message, final SourceSection source) {
       super(message, source);
     }
-  }
-
-  @Override
-  protected MixinScope createScope(final LexicalScope outer) {
-    return new MixinScope(outer);
   }
 
   @Override

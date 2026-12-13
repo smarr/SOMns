@@ -189,19 +189,20 @@ public class Parser {
     private final Symbol found;
 
     ParseError(final String message, final Symbol expected, final Parser parser) {
+      this(message, expected, parser.sym, parser.source, parser.getStartIndex(),
+          parser.text, new String(parser.lexer.getCurrentLine()));
+    }
+
+    private ParseError(final String message, final Symbol expected, final Symbol found,
+        final Source source, final int startIndex, final String text, final String rawBuffer) {
       super(message);
-      if (parser.lexer == null) {
-        this.startIndex = 0;
-        this.rawBuffer = "";
-      } else {
-        this.startIndex = parser.getStartIndex();
-        this.rawBuffer = new String(parser.lexer.getCurrentLine());
-      }
-      this.source = parser.source;
-      this.text = parser.text;
-      this.fileName = parser.source.getName();
+      this.startIndex = startIndex;
+      this.rawBuffer = rawBuffer;
+      this.source = source;
+      this.text = text;
+      this.fileName = source.getName();
       this.expected = expected;
-      this.found = parser.sym;
+      this.found = found;
     }
 
     protected String expectedSymbolAsString() {
@@ -296,7 +297,7 @@ public class Parser {
     nextSym = NONE;
 
     if (content.length() == 0) {
-      throw new ParseError("Provided file is empty.", NONE, this);
+      throw new ParseError("Provided file is empty.", NONE, NONE, source, 0, null, "");
     }
 
     lexer = new Lexer(content);

@@ -109,7 +109,7 @@ public final class MethodBuilder extends ScopeBuilder<MethodScope>
   public MethodBuilder(final ScopeBuilder<?> outer, final LexicalScope scope,
       final boolean isBlockMethod, final SomLanguage language,
       final StructuralProbe<SSymbol, MixinDefinition, SInvokable, SlotDefinition, Variable> probe) {
-    super(outer, scope);
+    super(outer, createScope(scope));
     this.blockMethod = isBlockMethod;
     this.language = language;
     this.structuralProbe = probe;
@@ -120,8 +120,7 @@ public final class MethodBuilder extends ScopeBuilder<MethodScope>
     embeddedBlockMethods = new ArrayList<SInvokable>();
   }
 
-  @Override
-  protected MethodScope createScope(final LexicalScope scope) {
+  private static MethodScope createScope(final LexicalScope scope) {
     assert Nil.nilObject != null : "Nil.nilObject not yet initialized";
     return new MethodScope(scope);
   }

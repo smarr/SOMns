@@ -92,6 +92,8 @@ public abstract class TracingActivityThread extends ForkJoinWorkerThread {
     return false;
   }
 
+  // The snapshot buffer reads the initial snapshot ID and keeps its owner locally.
+  @SuppressWarnings("this-escape")
   public TracingActivityThread(final ForkJoinPool pool, final VM vm) {
     super(pool);
     this.vm = vm;

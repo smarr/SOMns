@@ -159,6 +159,8 @@ public abstract class ObjectSerializationNodes {
     @Children private CachedSerializationNode[] cachedSerializers;
     protected final ObjectLayout                layout;
 
+    // Truffle links the child nodes to their parent during construction.
+    @SuppressWarnings("this-escape")
     protected SObjectSerializationNode(final ClassFactory classFact,
         final CachedSlotRead[] reads) {
       super(classFact);

@@ -77,13 +77,18 @@ public final class Method extends Invokable {
     return false;
   }
 
+  @Override
+  public int hashCode() {
+    return 31 * name.hashCode() + System.identityHashCode(getSourceSection());
+  }
+
   public SourceSection[] getDefinition() {
     return definition;
   }
 
   @Override
   public String toString() {
-    return getName() + "\t@" + Integer.toHexString(hashCode());
+    return getName() + "\t@" + Integer.toHexString(System.identityHashCode(this));
   }
 
   @Override

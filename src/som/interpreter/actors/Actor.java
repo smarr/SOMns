@@ -98,6 +98,8 @@ public class Actor implements Activity {
     RECEIVER
   }
 
+  // The executor holds the actor privately until a message schedules it.
+  @SuppressWarnings("this-escape")
   protected Actor(final VM vm) {
     isExecuting = false;
     executor = createExecutor(vm);

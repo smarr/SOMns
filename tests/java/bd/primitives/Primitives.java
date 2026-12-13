@@ -12,7 +12,7 @@ import bd.testsetup.LangContext;
 import bd.testsetup.StringId;
 
 
-public class Primitives extends PrimitiveLoader<LangContext, ExprNode, String> {
+public final class Primitives extends PrimitiveLoader<LangContext, ExprNode, String> {
   protected Primitives() {
     super(new StringId());
     initialize();

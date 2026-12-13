@@ -156,6 +156,8 @@ public class KomposTrace {
       }
     }
 
+    // Only the buffer's own header is written during construction.
+    @SuppressWarnings("this-escape")
     protected KomposTraceBuffer(final long implThreadId) {
       this.implThreadId = implThreadId;
       this.lastActivity = null;

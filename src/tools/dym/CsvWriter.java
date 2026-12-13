@@ -5,7 +5,7 @@ import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 
 
-public class CsvWriter implements AutoCloseable {
+public final class CsvWriter implements AutoCloseable {
 
   private final PrintWriter writer;
   private final String[]    columns;

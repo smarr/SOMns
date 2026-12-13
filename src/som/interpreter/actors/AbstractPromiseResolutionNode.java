@@ -40,6 +40,8 @@ public abstract class AbstractPromiseResolutionNode extends QuaternaryExpression
 
   private final ValueProfile whenResolvedProfile = ValueProfile.createClassProfile();
 
+  // Truffle links the halt node to its parent during construction.
+  @SuppressWarnings("this-escape")
   protected AbstractPromiseResolutionNode() {
     haltNode = insert(SuspendExecutionNodeGen.create(0, null));
     if (VmSettings.SENDER_SIDE_TRACING) {

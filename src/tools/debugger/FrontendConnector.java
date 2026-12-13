@@ -70,13 +70,13 @@ public class FrontendConnector {
   /**
    * Serves the static resources.
    */
-  private final HttpServer contentServer;
+  private HttpServer contentServer;
 
   /**
    * Receives requests from the client.
    */
-  private final MessageHandler messageHandler;
-  private final TraceHandler   traceHandler;
+  private MessageHandler messageHandler;
+  private TraceHandler   traceHandler;
 
   /**
    * Sends requests to the client.
@@ -88,7 +88,7 @@ public class FrontendConnector {
   /**
    * Future to await the client's connection.
    */
-  private CompletableFuture<WebSocket> clientConnected;
+  private final CompletableFuture<WebSocket> clientConnected;
 
   private final Gson       gson;
   private static final int MESSAGE_PORT   = 7977;
@@ -106,8 +106,10 @@ public class FrontendConnector {
     this.webDebugger = webDebugger;
     this.gson = gson;
 
-    clientConnected = new CompletableFuture<WebSocket>();
+    clientConnected = new CompletableFuture<>();
+  }
 
+  void startServer() {
     try {
       log("[DEBUGGER] Initialize HTTP and WebSocket Server for Debugger");
       messageHandler =

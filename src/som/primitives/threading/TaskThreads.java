@@ -140,7 +140,7 @@ public final class TaskThreads {
     }
 
     @Override
-    public long getId() {
+    public final long getId() {
       return id;
     }
   }
@@ -229,7 +229,7 @@ public final class TaskThreads {
     }
 
     @Override
-    public long getId() {
+    public final long getId() {
       return id;
     }
   }

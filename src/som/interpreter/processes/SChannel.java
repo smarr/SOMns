@@ -36,6 +36,8 @@ public class SChannel extends SAbstractObject {
   /** Indicate that a breakpoint on the reader requested a suspension on write. */
   private volatile boolean breakAfterWrite;
 
+  // The channel endpoints keep private back-references to their owning channel.
+  @SuppressWarnings("this-escape")
   protected SChannel() {
     breakAfterRead = false;
     breakAfterWrite = false;

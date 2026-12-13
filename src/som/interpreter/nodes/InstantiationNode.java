@@ -21,6 +21,8 @@ public abstract class InstantiationNode extends Node {
   @Child protected ExceptionSignalingNode notAValue;
   @Child protected ExceptionSignalingNode cannotBeValues;
 
+  // Truffle links the child nodes to their parent during construction.
+  @SuppressWarnings("this-escape")
   protected InstantiationNode(final MixinDefinition mixinDef) {
     mixinDefinition = mixinDef;
     notAValue = insert(ExceptionSignalingNode.createNotAValueNode(

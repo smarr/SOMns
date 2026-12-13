@@ -180,6 +180,7 @@ public class WebDebugger extends TruffleInstrument implements SuspendedCallback 
     this.vm = vm;
     breakpoints = new Breakpoints(dbg, this, instrumenter);
     connector = new FrontendConnector(breakpoints, instrumenter, this, jsonProcessor);
+    connector.startServer();
     connector.awaitClient();
   }
 

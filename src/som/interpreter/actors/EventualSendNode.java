@@ -139,6 +139,8 @@ public class EventualSendNode extends ExprWithTagsNode {
     @Child protected AbstractBreakpointNode promiseResolverBreakpoint;
     @Child protected AbstractBreakpointNode promiseResolutionBreakpoint;
 
+    // Truffle links the breakpoint nodes to their parent during construction.
+    @SuppressWarnings("this-escape")
     protected SendNode(final SSymbol selector, final WrapReferenceNode[] wrapArgs,
         final RootCallTarget onReceive, final SourceSection source, final VM vm) {
       this.selector = selector;

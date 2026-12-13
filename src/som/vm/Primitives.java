@@ -107,7 +107,7 @@ import som.vmobjects.SInvokable;
 import som.vmobjects.SSymbol;
 
 
-public class Primitives extends PrimitiveLoader<VM, ExpressionNode, SSymbol> {
+public final class Primitives extends PrimitiveLoader<VM, ExpressionNode, SSymbol> {
 
   private static List<Specializer<VM, ExpressionNode, SSymbol>> specializer =
       initSpecializers();

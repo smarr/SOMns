@@ -15,9 +15,9 @@ public abstract class ScopeBuilder<LS extends LexicalScope> {
 
   protected final LS scope;
 
-  protected ScopeBuilder(final ScopeBuilder<?> outer, final LexicalScope outerScope) {
+  protected ScopeBuilder(final ScopeBuilder<?> outer, final LS scope) {
     this.outer = outer;
-    this.scope = createScope(outerScope);
+    this.scope = scope;
   }
 
   public final ScopeBuilder<?> getOuter() {
@@ -27,8 +27,6 @@ public abstract class ScopeBuilder<LS extends LexicalScope> {
   public LS getScope() {
     return scope;
   }
-
-  protected abstract LS createScope(LexicalScope outer);
 
   public abstract MixinBuilder getMixin();
 
