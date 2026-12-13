@@ -4,6 +4,7 @@ import org.graalvm.collections.EconomicMap;
 import org.graalvm.collections.EconomicSet;
 
 import com.oracle.truffle.api.CompilerAsserts;
+import com.oracle.truffle.api.dsl.Idempotent;
 import com.oracle.truffle.api.dsl.NodeFactory;
 
 import som.VM;
@@ -123,10 +124,12 @@ public final class ClassFactory {
     return instanceLayout;
   }
 
+  @Idempotent
   public boolean hasSlots() {
     return instanceSlots != null;
   }
 
+  @Idempotent
   public boolean hasOnlyImmutableFields() {
     return hasOnlyImmutableFields;
   }

@@ -92,7 +92,7 @@ public final class PromisePrims {
 
     @Specialization
     public final SImmutableObject createPromisePair(final Object nil,
-        @Cached("create()") final DirectCallNode factory) {
+        @Cached(value = "create()", neverDefault = true) final DirectCallNode factory) {
 
       SPromise promise = SPromise.createPromise(
           EventualMessage.getActorCurrentMessageIsExecutionOn(),
@@ -291,7 +291,7 @@ public final class PromisePrims {
       return this;
     }
 
-    @Specialization(guards = {"resolvedMethod == resolved.getMethod()",
+    @Specialization(limit = "3", guards = {"resolvedMethod == resolved.getMethod()",
         "errorMethod == error.getMethod()"})
     public final SPromise whenResolvedOnError(final SPromise promise,
         final SBlock resolved, final SBlock error,

@@ -48,7 +48,7 @@ public abstract class IfMessageNode extends BinaryComplexOperation {
     return Truffle.getRuntime().createIndirectCallNode();
   }
 
-  @Specialization(guards = {"arg.getMethod() == method"})
+  @Specialization(limit = "3", guards = {"arg.getMethod() == method"})
   public final Object cachedBlock(final boolean rcvr, final SBlock arg,
       @Cached("arg.getMethod()") final SInvokable method,
       @Cached("createDirect(method)") final DirectCallNode callTarget) {
@@ -61,7 +61,7 @@ public abstract class IfMessageNode extends BinaryComplexOperation {
 
   @Specialization(replaces = "cachedBlock")
   public final Object fallback(final boolean rcvr, final SBlock arg,
-      @Cached("createIndirect()") final IndirectCallNode callNode) {
+      @Cached(value = "createIndirect()", neverDefault = true) final IndirectCallNode callNode) {
     if (condProf.profile(rcvr == expected)) {
       return callNode.call(arg.getMethod().getCallTarget(), new Object[] {arg});
     } else {

@@ -221,7 +221,7 @@ public final class ObjectPrims {
 
     @Specialization
     public final boolean isValue(final VirtualFrame frame, final SClass rcvr,
-        @Cached("createSubNode()") final IsValue enclosingObj) {
+        @Cached(value = "createSubNode()", neverDefault = true) final IsValue enclosingObj) {
       return enclosingObj.executeBoolean(frame, rcvr.getEnclosingObject());
     }
 

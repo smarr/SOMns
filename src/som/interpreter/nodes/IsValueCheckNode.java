@@ -116,7 +116,7 @@ public abstract class IsValueCheckNode extends UnaryExpressionNode {
       return new FieldTester(accessors.toArray(new AbstractObjectAccessor[0]));
     }
 
-    @Specialization(guards = "rcvr.getObjectLayout() == cachedObjectLayout")
+    @Specialization(limit = "3", guards = "rcvr.getObjectLayout() == cachedObjectLayout")
     public Object allFieldsAreValues(final VirtualFrame frame, final SImmutableObject rcvr,
         @Cached("rcvr.getObjectLayout()") final ObjectLayout cachedObjectLayout,
         @Cached("createTester(cachedObjectLayout)") final FieldTester cachedTester) {

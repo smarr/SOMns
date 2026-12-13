@@ -1,6 +1,7 @@
 package tools.debugger.session;
 
 import com.oracle.truffle.api.Assumption;
+import com.oracle.truffle.api.dsl.NonIdempotent;
 import com.oracle.truffle.api.Truffle;
 
 import tools.debugger.entities.SteppingType;
@@ -41,6 +42,7 @@ public final class BreakpointEnabling {
   /**
    * Only use when checking the assumption before.
    */
+  @NonIdempotent
   public boolean guardedEnabled() {
     return enabled;
   }

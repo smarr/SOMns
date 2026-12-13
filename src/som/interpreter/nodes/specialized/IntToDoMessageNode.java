@@ -52,7 +52,7 @@ public abstract class IntToDoMessageNode extends TernaryExpressionNode {
     }
   }
 
-  @Specialization(guards = "block.getMethod() == blockMethod")
+  @Specialization(limit = "3", guards = "block.getMethod() == blockMethod")
   public long doIntToDo(final long receiver, final long limit, final SBlock block,
       @Cached("block.getMethod()") final SInvokable blockMethod,
       @Cached("create(blockMethod)") final DirectCallNode valueSend) {
@@ -60,7 +60,7 @@ public abstract class IntToDoMessageNode extends TernaryExpressionNode {
         limit, 1, block);
   }
 
-  @Specialization(guards = "block.getMethod() == blockMethod")
+  @Specialization(limit = "3", guards = "block.getMethod() == blockMethod")
   public long doIntToDo(final long receiver, final double dLimit,
       final SBlock block,
       @Cached("block.getMethod()") final SInvokable blockMethod,

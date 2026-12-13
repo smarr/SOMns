@@ -2,6 +2,7 @@ package som.primitives.reflection;
 
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.dsl.Cached;
+import com.oracle.truffle.api.dsl.Cached.Exclusive;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.nodes.IndirectCallNode;
@@ -77,7 +78,7 @@ public abstract class AbstractSymbolDispatch extends Node {
       final Object receiver, final SSymbol selector, final SArray argsArr,
       @Cached("selector") final SSymbol cachedSelector,
       @Cached("createForPerformNodes(selector)") final AbstractMessageSendNode cachedSend,
-      @Cached("createArgArrayNode()") final ToArgumentsArrayNode toArgArray) {
+      @Exclusive @Cached("createArgArrayNode()") final ToArgumentsArrayNode toArgArray) {
     Object[] arguments = toArgArray.executedEvaluated(argsArr, receiver);
 
     PreevaluatedExpression realCachedSend = cachedSend;
@@ -88,7 +89,7 @@ public abstract class AbstractSymbolDispatch extends Node {
   @TruffleBoundary
   public Object doUncached(final Object receiver, final SSymbol selector,
       final Object argsArr,
-      @Cached("create()") final IndirectCallNode call) {
+      @Exclusive @Cached("create()") final IndirectCallNode call) {
     SClass rcvrClass = Types.getClassOf(receiver);
     Dispatchable invokable = rcvrClass.lookupMessage(selector, AccessModifier.PUBLIC);
 
@@ -105,8 +106,8 @@ public abstract class AbstractSymbolDispatch extends Node {
   @TruffleBoundary
   public Object doUncached(final Object receiver, final SSymbol selector,
       final SArray argsArr,
-      @Cached("create()") final IndirectCallNode call,
-      @Cached("createArgArrayNode()") final ToArgumentsArrayNode toArgArray) {
+      @Exclusive @Cached("create()") final IndirectCallNode call,
+      @Exclusive @Cached("createArgArrayNode()") final ToArgumentsArrayNode toArgArray) {
     Dispatchable invokable =
         Types.getClassOf(receiver).lookupMessage(selector, AccessModifier.PUBLIC);
 

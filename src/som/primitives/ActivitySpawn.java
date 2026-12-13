@@ -174,7 +174,7 @@ public abstract class ActivitySpawn {
 
     @Specialization(guards = "procMod == ProcessesModule")
     public final Object spawnProcess(final VirtualFrame frame, final SImmutableObject procMod,
-        final SClass procCls, @Cached("createIsValue()") final IsValue isVal) {
+        final SClass procCls, @Cached(value = "createIsValue()", neverDefault = true) final IsValue isVal) {
       if (!isVal.executeBoolean(frame, procCls)) {
         notAValue.signal(procCls);
       }
@@ -266,7 +266,7 @@ public abstract class ActivitySpawn {
     @Specialization(guards = "procMod == ProcessesModule")
     public final Object spawnProcess(final VirtualFrame frame, final SImmutableObject procMod,
         final SClass procCls, final SArray arg, final Object[] argArr,
-        @Cached("createIsValue()") final IsValue isVal) {
+        @Cached(value = "createIsValue()", neverDefault = true) final IsValue isVal) {
       if (!isVal.executeBoolean(frame, procCls)) {
         notAValue.signal(procCls);
       }

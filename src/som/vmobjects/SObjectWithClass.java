@@ -3,13 +3,10 @@ package som.vmobjects;
 import com.oracle.truffle.api.CompilerAsserts;
 import com.oracle.truffle.api.CompilerDirectives.CompilationFinal;
 import com.oracle.truffle.api.frame.MaterializedFrame;
-import com.oracle.truffle.api.interop.InteropLibrary;
-import com.oracle.truffle.api.library.ExportLibrary;
 
 import som.interpreter.objectstorage.ClassFactory;
 
 
-@ExportLibrary(InteropLibrary.class)
 public abstract class SObjectWithClass extends SAbstractObject implements SObjectWithContext {
   @CompilationFinal protected SClass       clazz;
   @CompilationFinal protected ClassFactory classGroup; // the factory by which clazz was

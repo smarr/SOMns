@@ -17,8 +17,6 @@ import com.oracle.truffle.api.CompilerDirectives.CompilationFinal;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.TruffleOptions;
 import com.oracle.truffle.api.dsl.NodeFactory;
-import com.oracle.truffle.api.interop.InteropLibrary;
-import com.oracle.truffle.api.library.ExportLibrary;
 import com.oracle.truffle.api.nodes.ExplodeLoop;
 import com.oracle.truffle.api.nodes.IndirectCallNode;
 import com.oracle.truffle.api.source.Source;
@@ -73,7 +71,6 @@ import tools.snapshot.nodes.PrimitiveSerializationNodesFactory.ClassSerializatio
  * at runtime, which then also has the super class and mixins resolved to be
  * used to instantiate {@link SClass} objects.
  */
-@ExportLibrary(InteropLibrary.class)
 public final class MixinDefinition implements SomInteropObject {
   private final SSymbol       name;
   private final SourceSection nameSection;

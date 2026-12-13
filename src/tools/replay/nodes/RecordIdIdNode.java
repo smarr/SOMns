@@ -1,5 +1,6 @@
 package tools.replay.nodes;
 
+import com.oracle.truffle.api.dsl.GenerateInline;
 import com.oracle.truffle.api.dsl.Idempotent;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.nodes.Node;
@@ -8,6 +9,7 @@ import som.vm.VmSettings;
 import tools.replay.actors.UniformExecutionTrace.UniformTraceBuffer;
 
 
+@GenerateInline(false)
 public abstract class RecordIdIdNode extends Node {
   private static final int BYTE_LEN       = 1;
   private static final int SHORT_LEN      = 2;

@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import com.oracle.truffle.api.CompilerAsserts;
 import com.oracle.truffle.api.RootCallTarget;
 import com.oracle.truffle.api.dsl.Cached;
+import com.oracle.truffle.api.dsl.Cached.Exclusive;
 import com.oracle.truffle.api.dsl.Idempotent;
 import com.oracle.truffle.api.dsl.NeverDefault;
 import com.oracle.truffle.api.dsl.Specialization;
@@ -282,7 +283,7 @@ public class EventualSendNode extends ExprWithTagsNode {
 
     @Specialization(guards = {"isResultUsed()", "isPromiseRcvr(args)"})
     public final SPromise toPromiseWithResultPromise(final Object[] args,
-        @Cached("createRegisterNode()") final RegisterWhenResolved registerNode) {
+        @Exclusive @Cached("createRegisterNode()") final RegisterWhenResolved registerNode) {
       SPromise rcvr = (SPromise) args[0];
 
       SPromise promise = SPromise.createPromise(
@@ -338,7 +339,7 @@ public class EventualSendNode extends ExprWithTagsNode {
 
     @Specialization(guards = {"!isResultUsed()", "isPromiseRcvr(args)"})
     public final Object toPromiseWithoutResultPromise(final Object[] args,
-        @Cached("createRegisterNode()") final RegisterWhenResolved registerNode) {
+        @Exclusive @Cached("createRegisterNode()") final RegisterWhenResolved registerNode) {
       sendPromiseMessage(args, (SPromise) args[0], null, registerNode);
 
       if (VmSettings.DYNAMIC_METRICS) {

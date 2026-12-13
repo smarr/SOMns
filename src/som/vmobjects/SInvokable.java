@@ -31,6 +31,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import com.oracle.truffle.api.CallTarget;
+import com.oracle.truffle.api.dsl.Idempotent;
 import com.oracle.truffle.api.CompilerDirectives.CompilationFinal;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.RootCallTarget;
@@ -150,6 +151,7 @@ public class SInvokable extends SAbstractObject implements Dispatchable {
     holder = value;
   }
 
+  @Idempotent
   public final int getNumberOfArguments() {
     return getSignature().getNumberOfSignatureArguments();
   }

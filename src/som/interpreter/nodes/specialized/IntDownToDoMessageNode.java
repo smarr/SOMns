@@ -16,7 +16,7 @@ import som.vmobjects.SInvokable;
     specializer = ToDoSplzr.class)
 public abstract class IntDownToDoMessageNode extends IntToDoMessageNode {
   @Override
-  @Specialization(guards = "block.getMethod() == blockMethod")
+  @Specialization(limit = "3", guards = "block.getMethod() == blockMethod")
   public final long doIntToDo(final long receiver,
       final long limit, final SBlock block,
       @Cached("block.getMethod()") final SInvokable blockMethod,
@@ -26,7 +26,7 @@ public abstract class IntDownToDoMessageNode extends IntToDoMessageNode {
   }
 
   @Override
-  @Specialization(guards = "block.getMethod() == blockMethod")
+  @Specialization(limit = "3", guards = "block.getMethod() == blockMethod")
   public final long doIntToDo(final long receiver,
       final double dLimit, final SBlock block,
       @Cached("block.getMethod()") final SInvokable blockMethod,

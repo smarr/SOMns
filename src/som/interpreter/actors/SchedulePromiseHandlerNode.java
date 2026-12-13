@@ -3,6 +3,7 @@ package som.interpreter.actors;
 import java.util.concurrent.ForkJoinPool;
 
 import com.oracle.truffle.api.dsl.Cached;
+import com.oracle.truffle.api.dsl.Cached.Exclusive;
 import com.oracle.truffle.api.dsl.NeverDefault;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.nodes.ExplodeLoop;
@@ -40,7 +41,7 @@ public abstract class SchedulePromiseHandlerNode extends Node {
   @Specialization
   public final void schedule(final SPromise promise,
       final PromiseCallbackMessage msg, final Actor current,
-      @Cached("createWrapper()") final WrapReferenceNode wrapper) {
+      @Exclusive @Cached("createWrapper()") final WrapReferenceNode wrapper) {
     assert promise.getOwner() != null;
 
     msg.args[PromiseMessage.PROMISE_VALUE_IDX] = wrapper.execute(
@@ -58,8 +59,8 @@ public abstract class SchedulePromiseHandlerNode extends Node {
   @Specialization
   public final void schedule(final SPromise promise,
       final PromiseSendMessage msg, final Actor current,
-      @Cached("createWrapper()") final WrapReferenceNode rcvrWrapper,
-      @Cached("createWrapper()") final WrapReferenceNode argWrapper) {
+      @Exclusive @Cached("createWrapper()") final WrapReferenceNode rcvrWrapper,
+      @Exclusive @Cached("createWrapper()") final WrapReferenceNode argWrapper) {
     VM.thisMethodNeedsToBeOptimized("Still needs to get out the extra cases and the wrapping");
     assert promise.getOwner() != null;
 

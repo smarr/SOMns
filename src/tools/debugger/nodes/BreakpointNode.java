@@ -2,6 +2,7 @@ package tools.debugger.nodes;
 
 import com.oracle.truffle.api.Assumption;
 import com.oracle.truffle.api.dsl.Cached;
+import com.oracle.truffle.api.dsl.Cached.Exclusive;
 import com.oracle.truffle.api.dsl.Specialization;
 
 import tools.debugger.session.BreakpointEnabling;
@@ -21,13 +22,13 @@ public abstract class BreakpointNode extends AbstractBreakpointNode {
 
   @Specialization(assumptions = "bpUnchanged", guards = "!breakpoint.guardedEnabled()")
   public final boolean breakpointDisabled(
-      @Cached("breakpoint.getAssumption()") final Assumption bpUnchanged) {
+      @Exclusive @Cached(value = "breakpoint.getAssumption()", neverDefault = true) final Assumption bpUnchanged) {
     return breakpoint.getSteppingType().isSet();
   }
 
   @Specialization(assumptions = "bpUnchanged", guards = "breakpoint.guardedEnabled()")
   public final boolean breakpointEnabled(
-      @Cached("breakpoint.getAssumption()") final Assumption bpUnchanged) {
+      @Exclusive @Cached(value = "breakpoint.getAssumption()", neverDefault = true) final Assumption bpUnchanged) {
     return true;
   }
 }
