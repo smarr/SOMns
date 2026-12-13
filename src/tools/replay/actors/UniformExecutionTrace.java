@@ -43,8 +43,7 @@ public class UniformExecutionTrace {
     TracingActor ta = (TracingActor) t.getCurrentActor();
     int dataId = ta.getDataId();
     byte[] b = getExtDataByteBuffer(ta.getId(), dataId, Integer.BYTES);
-    TraceBuffer.UNSAFE.putInt(
-        b, TraceBuffer.BYTE_ARR_BASE_OFFSET + EXT_DATA_HEADER_SIZE, i);
+    TraceBuffer.putInt(b, EXT_DATA_HEADER_SIZE, i);
     recordSystemCall(dataId, tracer);
     t.addExternalData(b);
   }
@@ -54,8 +53,7 @@ public class UniformExecutionTrace {
     TracingActor ta = (TracingActor) t.getCurrentActor();
     int dataId = ta.getDataId();
     byte[] b = getExtDataByteBuffer(ta.getId(), dataId, Long.BYTES);
-    TraceBuffer.UNSAFE.putLong(
-        b, TraceBuffer.BYTE_ARR_BASE_OFFSET + EXT_DATA_HEADER_SIZE, l);
+    TraceBuffer.putLong(b, EXT_DATA_HEADER_SIZE, l);
     recordSystemCall(dataId, tracer);
     t.addExternalData(b);
   }
@@ -65,8 +63,7 @@ public class UniformExecutionTrace {
     TracingActor ta = (TracingActor) t.getCurrentActor();
     int dataId = ta.getDataId();
     byte[] b = getExtDataByteBuffer(ta.getId(), dataId, Double.BYTES);
-    TraceBuffer.UNSAFE.putDouble(
-        b, TraceBuffer.BYTE_ARR_BASE_OFFSET + EXT_DATA_HEADER_SIZE, d);
+    TraceBuffer.putDouble(b, EXT_DATA_HEADER_SIZE, d);
     recordSystemCall(dataId, tracer);
     t.addExternalData(b);
   }
@@ -88,9 +85,9 @@ public class UniformExecutionTrace {
       final int size) {
     byte[] buffer = new byte[size + EXT_DATA_HEADER_SIZE];
     Arrays.fill(buffer, (byte) -1);
-    TraceBuffer.UNSAFE.putLong(buffer, TraceBuffer.BYTE_ARR_BASE_OFFSET, actor);
-    TraceBuffer.UNSAFE.putInt(buffer, TraceBuffer.BYTE_ARR_BASE_OFFSET + 8, dataId);
-    TraceBuffer.UNSAFE.putInt(buffer, TraceBuffer.BYTE_ARR_BASE_OFFSET + 12, size);
+    TraceBuffer.putLong(buffer, 0, actor);
+    TraceBuffer.putInt(buffer, 8, dataId);
+    TraceBuffer.putInt(buffer, 12, size);
     return buffer;
   }
 
@@ -98,9 +95,9 @@ public class UniformExecutionTrace {
       final int size) {
     byte[] buffer = new byte[EXT_DATA_HEADER_SIZE];
     Arrays.fill(buffer, (byte) -1);
-    TraceBuffer.UNSAFE.putLong(buffer, TraceBuffer.BYTE_ARR_BASE_OFFSET, actor);
-    TraceBuffer.UNSAFE.putInt(buffer, TraceBuffer.BYTE_ARR_BASE_OFFSET + 8, dataId);
-    TraceBuffer.UNSAFE.putInt(buffer, TraceBuffer.BYTE_ARR_BASE_OFFSET + 12, size);
+    TraceBuffer.putLong(buffer, 0, actor);
+    TraceBuffer.putInt(buffer, 8, dataId);
+    TraceBuffer.putInt(buffer, 12, size);
     return buffer;
   }
 

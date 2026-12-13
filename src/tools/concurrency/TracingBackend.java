@@ -484,26 +484,23 @@ public class TracingBackend {
           if (oo instanceof String) {
             byte[] sbytes = ((String) oo).getBytes();
             bytes = new byte[5 + sbytes.length];
-            TraceBuffer.UNSAFE.putByte(bytes, TraceBuffer.BYTE_ARR_BASE_OFFSET, STRING);
-            TraceBuffer.UNSAFE.putInt(bytes, TraceBuffer.BYTE_ARR_BASE_OFFSET + 1,
-                sbytes.length);
+            bytes[0] = STRING;
+            TraceBuffer.putInt(bytes, 1, sbytes.length);
             System.arraycopy(sbytes, 0, bytes, 5, sbytes.length);
           } else if (oo instanceof Long) {
             bytes = new byte[9];
-            TraceBuffer.UNSAFE.putByte(bytes, TraceBuffer.BYTE_ARR_BASE_OFFSET, LONG);
-            TraceBuffer.UNSAFE.putLong(bytes, TraceBuffer.BYTE_ARR_BASE_OFFSET + 1, (Long) oo);
+            bytes[0] = LONG;
+            TraceBuffer.putLong(bytes, 1, (Long) oo);
           } else if (oo instanceof Double) {
             bytes = new byte[9];
-            TraceBuffer.UNSAFE.putByte(bytes, TraceBuffer.BYTE_ARR_BASE_OFFSET, DOUBLE);
-            TraceBuffer.UNSAFE.putDouble(bytes, TraceBuffer.BYTE_ARR_BASE_OFFSET + 1,
-                (Double) oo);
+            bytes[0] = DOUBLE;
+            TraceBuffer.putDouble(bytes, 1, (Double) oo);
           } else if (oo instanceof Boolean) {
             bytes = new byte[1];
-            TraceBuffer.UNSAFE.putByte(bytes, TraceBuffer.BYTE_ARR_BASE_OFFSET + 1,
-                ((Boolean) oo ? TRUE : FALSE));
+            bytes[0] = (Boolean) oo ? TRUE : FALSE;
           } else if (oo == Nil.nilObject) {
             bytes = new byte[1];
-            TraceBuffer.UNSAFE.putByte(bytes, TraceBuffer.BYTE_ARR_BASE_OFFSET, NULL);
+            bytes[0] = NULL;
           } else {
             throw new UnsupportedOperationException("Unexpected DataType");
           }

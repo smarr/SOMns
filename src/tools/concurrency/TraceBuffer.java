@@ -1,12 +1,13 @@
 package tools.concurrency;
 
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+import java.nio.ByteOrder;
+
 import com.oracle.truffle.api.CompilerDirectives;
-import com.oracle.truffle.api.TruffleOptions;
 
 import som.interpreter.actors.Actor.ActorProcessingThread;
 import som.vm.VmSettings;
-import sun.misc.Unsafe;
-import tools.UnsafeUtil;
 import tools.replay.actors.UniformExecutionTrace.UniformTraceBuffer;
 import tools.replay.nodes.TraceContextNode;
 
@@ -22,18 +23,24 @@ public abstract class TraceBuffer {
     }
   }
 
-  public static final Unsafe UNSAFE;
-  public static final long   BYTE_ARR_BASE_OFFSET;
+  // Existing traces use the recording machine's native byte order.
+  private static final VarHandle SHORTS =
+      MethodHandles.byteArrayViewVarHandle(short[].class, ByteOrder.nativeOrder());
+  private static final VarHandle INTS =
+      MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.nativeOrder());
+  private static final VarHandle LONGS =
+      MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.nativeOrder());
 
-  static {
-    UNSAFE = UnsafeUtil.load();
-    if (!TruffleOptions.AOT) {
-      BYTE_ARR_BASE_OFFSET = UNSAFE.arrayBaseOffset(byte[].class);
-      assert UNSAFE.arrayIndexScale(
-          byte[].class) == 1 : "Expect byte elements to be exactly one byte in size.";
-    } else {
-      BYTE_ARR_BASE_OFFSET = 1;
-    }
+  public static void putInt(final byte[] bytes, final int index, final int value) {
+    INTS.set(bytes, index, value);
+  }
+
+  public static void putLong(final byte[] bytes, final int index, final long value) {
+    LONGS.set(bytes, index, value);
+  }
+
+  public static void putDouble(final byte[] bytes, final int index, final double value) {
+    putLong(bytes, index, Double.doubleToRawLongBits(value));
   }
 
   protected byte[]  buffer;
@@ -131,44 +138,44 @@ public abstract class TraceBuffer {
   public void putByteAt(final int idx, final byte x) {
     assert buffer.length >= bufferSize;
     assert 0 <= idx && idx < bufferSize;
-    UNSAFE.putByte(buffer, BYTE_ARR_BASE_OFFSET + idx, x);
+    buffer[idx] = x;
   }
 
   public void putShortAt(final int idx, final short x) {
     assert buffer.length >= bufferSize;
     assert 0 <= idx && (idx + 2) < bufferSize;
-    UNSAFE.putShort(buffer, BYTE_ARR_BASE_OFFSET + idx, x);
+    SHORTS.set(buffer, idx, x);
   }
 
   public void putIntAt(final int idx, final int x) {
     assert buffer.length >= bufferSize;
     assert 0 <= idx && (idx + 4) < bufferSize;
-    UNSAFE.putInt(buffer, BYTE_ARR_BASE_OFFSET + idx, x);
+    putInt(buffer, idx, x);
   }
 
   public void putLongAt(final int idx, final long x) {
     assert buffer.length >= bufferSize;
     assert 0 <= idx && (idx + 8) < bufferSize;
-    UNSAFE.putLong(buffer, BYTE_ARR_BASE_OFFSET + idx, x);
+    putLong(buffer, idx, x);
   }
 
   public void putDoubleAt(final int idx, final double x) {
     assert buffer.length >= bufferSize;
     assert 0 <= idx && (idx + 8) < bufferSize;
-    UNSAFE.putDouble(buffer, BYTE_ARR_BASE_OFFSET + idx, x);
+    putDouble(buffer, idx, x);
   }
 
   public void putByteShortAt(final int idx, final byte a, final short b) {
     assert buffer.length >= bufferSize;
     assert 0 <= idx && (idx + 1 + 2) < bufferSize;
-    UNSAFE.putByte(buffer, BYTE_ARR_BASE_OFFSET + idx, a);
-    UNSAFE.putShort(buffer, BYTE_ARR_BASE_OFFSET + idx + 1, b);
+    buffer[idx] = a;
+    SHORTS.set(buffer, idx + 1, b);
   }
 
   protected final void put(final byte x) {
     assert buffer.length >= bufferSize;
     assert 0 <= position && (position + 1) < bufferSize;
-    UNSAFE.putByte(buffer, BYTE_ARR_BASE_OFFSET + nextPutIndex(), x);
+    buffer[nextPutIndex()] = x;
   }
 
   public void putByteInt(final byte a, final int b) {
@@ -176,28 +183,28 @@ public abstract class TraceBuffer {
     putByteAt(bi, a);
     assert buffer.length >= bufferSize;
     assert (0 <= bi + 1) && (bi + 1 + 4) < bufferSize;
-    UNSAFE.putInt(buffer, BYTE_ARR_BASE_OFFSET + bi + 1, b);
+    putInt(buffer, bi + 1, b);
   }
 
   protected final void putShort(final short x) {
     int bi = nextPutIndex(2);
     assert buffer.length >= bufferSize;
     assert 0 <= bi && (bi + 2) < bufferSize;
-    UNSAFE.putShort(buffer, BYTE_ARR_BASE_OFFSET + bi, x);
+    SHORTS.set(buffer, bi, x);
   }
 
   protected final void putInt(final int x) {
     int bi = nextPutIndex(4);
     assert buffer.length >= bufferSize;
     assert 0 <= bi && (bi + 4) < bufferSize;
-    UNSAFE.putInt(buffer, BYTE_ARR_BASE_OFFSET + bi, x);
+    putInt(buffer, bi, x);
   }
 
   protected final void putLong(final long x) {
     int bi = nextPutIndex(8);
     assert buffer.length >= bufferSize;
     assert 0 <= bi && (bi + 8) < bufferSize;
-    UNSAFE.putLong(buffer, BYTE_ARR_BASE_OFFSET + bi, x);
+    putLong(buffer, bi, x);
   }
 
   protected final void putDouble(final double x) {
@@ -207,7 +214,6 @@ public abstract class TraceBuffer {
   public void putBytesAt(final int idx, final byte[] bytes) {
     assert buffer.length >= bufferSize;
     assert 0 <= idx && (idx + bytes.length) < bufferSize;
-    UNSAFE.copyMemory(bytes, BYTE_ARR_BASE_OFFSET, buffer, BYTE_ARR_BASE_OFFSET + idx,
-        bytes.length);
+    System.arraycopy(bytes, 0, buffer, idx, bytes.length);
   }
 }
