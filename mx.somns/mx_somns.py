@@ -2,13 +2,20 @@
 
 import json
 import os
+import re
 
 import mx
 
 suite = mx.suite("somns")
 
 
-class CoverageArchiveParticipant:
+class SomnsArchiveParticipant:
+    def __process__(self, arcname, _contents, is_source):
+        # Dependency module descriptors do not describe the combined SOMns JAR.
+        return not is_source and re.fullmatch(
+            r"META-INF/versions/[0-9]+/module-info[.]class", arcname
+        ) is not None
+
     def __opened__(self, _archive, _sources, services):
         # mx copies layout-distribution files without merging their service declarations.
         service = "com.oracle.truffle.api.instrumentation.provider.TruffleInstrumentProvider"
@@ -18,7 +25,7 @@ class CoverageArchiveParticipant:
 
 
 def mx_post_parse_cmd_line(_opts):
-    mx.distribution("SOMNS").set_archiveparticipant(CoverageArchiveParticipant())
+    mx.distribution("SOMNS").set_archiveparticipant(SomnsArchiveParticipant())
 
 
 @mx.command(suite.name, "launcher-java-args")
