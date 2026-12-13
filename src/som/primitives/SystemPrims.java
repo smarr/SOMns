@@ -377,7 +377,7 @@ public final class SystemPrims {
         return vm.getTraceParser().getLongSysCallResult();
       }
 
-      long res = System.currentTimeMillis() - startTime;
+      long res = currentTimeMillis() - startTime;
       if (VmSettings.UNIFORM_TRACING) {
         UniformExecutionTrace.longSystemCall(res, tracer);
       }
@@ -467,7 +467,7 @@ public final class SystemPrims {
         return vm.getTraceParser().getLongSysCallResult();
       }
 
-      long res = System.nanoTime() / 1000L - startMicroTime;
+      long res = nanoTime() / 1000L - startMicroTime;
 
       if (VmSettings.UNIFORM_TRACING) {
         UniformExecutionTrace.longSystemCall(res, tracer);
@@ -553,6 +553,17 @@ public final class SystemPrims {
     public final boolean doObject(final Object receiver) {
       return !TruffleOptions.AOT;
     }
+  }
+
+  // Keep Native Image's clock implementations out of Truffle runtime compilation.
+  @TruffleBoundary
+  private static long currentTimeMillis() {
+    return System.currentTimeMillis();
+  }
+
+  @TruffleBoundary
+  private static long nanoTime() {
+    return System.nanoTime();
   }
 
   static {
