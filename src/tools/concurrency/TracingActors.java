@@ -1,12 +1,14 @@
 package tools.concurrency;
 
+import java.lang.ref.ReferenceQueue;
+import java.lang.ref.WeakReference;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Queue;
-import java.util.WeakHashMap;
 import java.util.concurrent.ForkJoinPool;
 import java.util.function.BiConsumer;
 
@@ -150,7 +152,6 @@ public class TracingActors {
     private final LinkedList<ReplayRecord>         replayEvents;
     protected final PriorityQueue<EventualMessage> orderedMessages =
         new PriorityQueue<>(new MessageComparator());
-    private static Map<Long, ReplayActor>          actorList;
     private BiConsumer<Short, Integer>             dataSource;
     public boolean                                 poisoned        = false;
     protected final LinkedList<EventualMessage>    leftovers       = new LinkedList<>();
@@ -158,16 +159,29 @@ public class TracingActors {
 
     private final TraceParser traceParser;
 
+    private static final Map<Long, ActorReference> ACTORS = new HashMap<>();
+    private static final ReferenceQueue<ReplayActor> COLLECTED_ACTORS = new ReferenceQueue<>();
+
+    private static final class ActorReference extends WeakReference<ReplayActor> {
+      private final long id;
+
+      private ActorReference(final ReplayActor actor) {
+        super(actor, COLLECTED_ACTORS);
+        this.id = actor.activityId;
+      }
+    }
+
+    private static void removeCollectedActors() {
+      ActorReference ref;
+      while ((ref = (ActorReference) COLLECTED_ACTORS.poll()) != null) {
+        ACTORS.remove(ref.id, ref);
+      }
+    }
+
     class MessageComparator implements Comparator<EventualMessage> {
       @Override
       public int compare(final EventualMessage o1, final EventualMessage o2) {
         return Long.compare(o1.getMessageId(), o2.getMessageId());
-      }
-    }
-
-    static {
-      if (VmSettings.REPLAY) {
-        actorList = new WeakHashMap<>();
       }
     }
 
@@ -194,7 +208,11 @@ public class TracingActors {
     }
 
     public static ReplayActor getActorWithId(final long id) {
-      return actorList.get(id);
+      synchronized (ACTORS) {
+        removeCollectedActors();
+        ActorReference ref = ACTORS.get(id);
+        return ref == null ? null : ref.get();
+      }
     }
 
     @TruffleBoundary
@@ -202,15 +220,17 @@ public class TracingActors {
       super(vm);
 
       if (VmSettings.REPLAY) {
-        replayEvents = vm.getTraceParser().getReplayEventsForEntity(activityId);
+        traceParser = vm.getTraceParser();
+        replayEvents = traceParser.getReplayEventsForEntity(activityId);
 
         if (VmSettings.SNAPSHOTS_ENABLED) {
-          synchronized (actorList) {
-            assert !actorList.containsKey(activityId);
-            actorList.put(activityId, this);
+          synchronized (ACTORS) {
+            removeCollectedActors();
+            ActorReference previous = ACTORS.get(activityId);
+            assert previous == null || previous.get() == null;
+            ACTORS.put(activityId, new ActorReference(this));
           }
         }
-        traceParser = vm.getTraceParser();
       } else {
         replayEvents = null;
         traceParser = null;
