@@ -33,6 +33,8 @@ public final class TaskThreads {
       implements Activity, SomInteropObject {
     private static final long serialVersionUID = 4823503369882151811L;
 
+    // ForkJoinTask is serializable, but guest tasks carry live VM state.
+    @SuppressWarnings("serial")
     protected final Object[] argArray;
     protected final boolean  stopOnRoot;
 
@@ -112,8 +114,10 @@ public final class TaskThreads {
 
     private final long             id;
     protected boolean              stopOnJoin;
+    @SuppressWarnings("serial")
     protected final VM             vm;
     private int                    nextTraceBufferId;
+    @SuppressWarnings("serial")
     private final TraceContextNode trace = TraceContextNodeGen.create();
 
     public TracedForkJoinTask(final Object[] argArray, final boolean stopOnRoot, final VM vm) {
@@ -149,6 +153,7 @@ public final class TaskThreads {
     private static final long serialVersionUID = -6890370983233213629L;
 
     private final LinkedList<ReplayRecord> replayEvents;
+    @SuppressWarnings("serial")
     private final TraceParser              traceParser;
 
     public ReplayForkJoinTask(final Object[] argArray, final boolean stopOnRoot, final VM vm) {
@@ -201,8 +206,10 @@ public final class TaskThreads {
     protected boolean  stopOnJoin;
 
     private int                    nextTraceBufferId;
+    @SuppressWarnings("serial")
     private final TraceContextNode trace = TraceContextNodeGen.create();
 
+    @SuppressWarnings("serial")
     protected final VM vm;
 
     public TracedThreadTask(final Object[] argArray, final boolean stopOnRoot, final VM vm) {
@@ -238,6 +245,7 @@ public final class TaskThreads {
     private static final long serialVersionUID = -6616939317652631224L;
 
     private final LinkedList<ReplayRecord> replayEvents;
+    @SuppressWarnings("serial")
     private final TraceParser              traceParser;
 
     public ReplayThreadTask(final Object[] argArray, final boolean stopOnRoot, final VM vm) {

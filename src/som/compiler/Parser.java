@@ -181,6 +181,8 @@ public class Parser {
 
     private final int startIndex;
 
+    // Retain the Truffle source for location information.
+    @SuppressWarnings("serial")
     private final Source source;
     private final String text;
     private final String rawBuffer;
