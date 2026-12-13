@@ -6,10 +6,10 @@
 
 package som.interpreter.objectstorage;
 
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.LockSupport;
-
-import tools.UnsafeUtil;
 
 
 /**
@@ -132,7 +132,7 @@ public final class SafepointPhaser {
       if (unarrived <= 0) {
         throw new IllegalStateException(badArrive(s));
       }
-      if (U.compareAndSwapLong(this, STATE, s, s -= adjust)) {
+      if (STATE.compareAndSet(this, s, s -= adjust)) {
         if (unarrived == 1) {
           int phaseIncrement = 1;
           long n = s & PARTIES_MASK; // base of next state
@@ -148,7 +148,7 @@ public final class SafepointPhaser {
           int nextPhase = (phase + phaseIncrement) & MAX_PHASE;
           onArrive(nextPhase);
           n |= (long) nextPhase << PHASE_SHIFT;
-          U.compareAndSwapLong(this, STATE, s, n);
+          STATE.compareAndSet(this, s, n);
           releaseWaiters(phase);
         }
         return phase;
@@ -181,12 +181,12 @@ public final class SafepointPhaser {
       if (counts != EMPTY) { // not 1st registration
         if (unarrived == 0) {
           internalAwaitAdvance(phase, null);
-        } else if (U.compareAndSwapLong(this, STATE, s, s + adjust)) {
+        } else if (STATE.compareAndSet(this, s, s + adjust)) {
           break;
         }
       } else {
         long next = ((long) phase << PHASE_SHIFT) | adjust;
-        if (U.compareAndSwapLong(this, STATE, s, next)) {
+        if (STATE.compareAndSet(this, s, next)) {
           break;
         }
       }
@@ -303,7 +303,7 @@ public final class SafepointPhaser {
       if (unarrived <= 0) {
         throw new IllegalStateException(badArrive(s));
       }
-      if (U.compareAndSwapLong(this, STATE, s, s -= ONE_ARRIVAL)) {
+      if (STATE.compareAndSet(this, s, s -= ONE_ARRIVAL)) {
         if (unarrived > 1) {
           return internalAwaitAdvance(phase, null);
         }
@@ -317,7 +317,7 @@ public final class SafepointPhaser {
         int nextPhase = (phase + 1) & MAX_PHASE;
         onArrive(nextPhase);
         n |= (long) nextPhase << PHASE_SHIFT;
-        if (!U.compareAndSwapLong(this, STATE, s, n)) {
+        if (!STATE.compareAndSet(this, s, n)) {
           return (int) (state >>> PHASE_SHIFT); // terminated
         }
         releaseWaiters(phase);
@@ -524,14 +524,10 @@ public final class SafepointPhaser {
     }
   }
 
-  // Unsafe mechanics
-
-  private static final sun.misc.Unsafe U;
-  private static final long            STATE;
+  private static final VarHandle STATE;
   static {
     try {
-      U = UnsafeUtil.load();
-      STATE = U.objectFieldOffset(SafepointPhaser.class.getDeclaredField("state"));
+      STATE = MethodHandles.lookup().findVarHandle(SafepointPhaser.class, "state", long.class);
     } catch (ReflectiveOperationException e) {
       throw new Error(e);
     }
