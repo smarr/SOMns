@@ -58,6 +58,8 @@ public class EventualSendNode extends ExprWithTagsNode {
   @Child protected InternalObjectArrayNode arguments;
   @Child protected SendNode                send;
 
+  // Source initialization runs before the send node is installed in a tree.
+  @SuppressWarnings("this-escape")
   public EventualSendNode(final SSymbol selector, final int numArgs,
       final InternalObjectArrayNode arguments, final SourceSection source,
       final SourceSection sendOperator, final SomLanguage lang) {
