@@ -174,7 +174,8 @@ public abstract class ActivitySpawn {
 
     @Specialization(guards = "procMod == ProcessesModule")
     public final Object spawnProcess(final VirtualFrame frame, final SImmutableObject procMod,
-        final SClass procCls, @Cached(value = "createIsValue()", neverDefault = true) final IsValue isVal) {
+        final SClass procCls,
+        @Cached(value = "createIsValue()", neverDefault = true) final IsValue isVal) {
       if (!isVal.executeBoolean(frame, procCls)) {
         notAValue.signal(procCls);
       }

@@ -18,8 +18,7 @@ public final class TracingLock extends ReentrantLock implements PassiveEntityWit
   private static final long serialVersionUID = -3346973644925799901L;
   volatile int              eventNo          = 0;
   // The condition belongs to this live replay lock.
-  @SuppressWarnings("serial")
-  public final Condition    replayCondition;
+  @SuppressWarnings("serial") public final Condition replayCondition;
 
   public TracingLock() {
     if (VmSettings.REPLAY) {

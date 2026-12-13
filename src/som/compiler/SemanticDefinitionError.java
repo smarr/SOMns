@@ -7,10 +7,9 @@ import bd.source.SourceCoordinate;
 
 
 public abstract class SemanticDefinitionError extends ProgramDefinitionError {
-  private static final long   serialVersionUID = -3374814429682547685L;
+  private static final long serialVersionUID = -3374814429682547685L;
   // Retain the Truffle source section for the guest diagnostic.
-  @SuppressWarnings("serial")
-  private final SourceSection source;
+  @SuppressWarnings("serial") private final SourceSection source;
 
   protected SemanticDefinitionError(final String message, final SourceSection source) {
     super(message);

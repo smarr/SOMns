@@ -96,7 +96,8 @@ public abstract class InitializerFieldWrite extends ExprWithTagsNode {
           "accessor.isPrimitiveSet(rcvr, primMarkProfile)"},
       limit = "LIMIT")
   public final long longValueSet(final SImmutableObject rcvr, final long value,
-      @Exclusive @Cached(value = "createProfile()", inline = false) final IntValueProfile primMarkProfile,
+      @Exclusive @Cached(value = "createProfile()",
+          inline = false) final IntValueProfile primMarkProfile,
       @Cached("rcvr.getObjectLayout()") final ObjectLayout cachedLayout,
       @Cached("getLongAccessor(cachedLayout)") final AbstractPrimitiveAccessor accessor) {
     accessor.write(rcvr, value);
@@ -111,7 +112,8 @@ public abstract class InitializerFieldWrite extends ExprWithTagsNode {
           "accessor.isPrimitiveSet(rcvr, primMarkProfile)"},
       limit = "LIMIT")
   public final long longValueSet(final SMutableObject rcvr, final long value,
-      @Exclusive @Cached(value = "createProfile()", inline = false) final IntValueProfile primMarkProfile,
+      @Exclusive @Cached(value = "createProfile()",
+          inline = false) final IntValueProfile primMarkProfile,
       @Cached("rcvr.getObjectLayout()") final ObjectLayout cachedLayout,
       @Cached("getLongAccessor(cachedLayout)") final AbstractPrimitiveAccessor accessor) {
     accessor.write(rcvr, value);
@@ -125,7 +127,8 @@ public abstract class InitializerFieldWrite extends ExprWithTagsNode {
       replaces = "longValueSet",
       limit = "LIMIT")
   public final long longValueSetOrUnset(final SImmutableObject rcvr, final long value,
-      @Exclusive @Cached(value = "createProfile()", inline = false) final IntValueProfile primMarkProfile,
+      @Exclusive @Cached(value = "createProfile()",
+          inline = false) final IntValueProfile primMarkProfile,
       @Cached("rcvr.getObjectLayout()") final ObjectLayout cachedLayout,
       @Cached("getLongAccessor(cachedLayout)") final AbstractPrimitiveAccessor accessor) {
     accessor.write(rcvr, value);
@@ -140,7 +143,8 @@ public abstract class InitializerFieldWrite extends ExprWithTagsNode {
       replaces = "longValueSet",
       limit = "LIMIT")
   public final long longValueSetOrUnset(final SMutableObject rcvr, final long value,
-      @Exclusive @Cached(value = "createProfile()", inline = false) final IntValueProfile primMarkProfile,
+      @Exclusive @Cached(value = "createProfile()",
+          inline = false) final IntValueProfile primMarkProfile,
       @Cached("rcvr.getObjectLayout()") final ObjectLayout cachedLayout,
       @Cached("getLongAccessor(cachedLayout)") final AbstractPrimitiveAccessor accessor) {
     accessor.write(rcvr, value);
@@ -155,7 +159,8 @@ public abstract class InitializerFieldWrite extends ExprWithTagsNode {
           "accessor.isPrimitiveSet(rcvr, primMarkProfile)"},
       limit = "LIMIT")
   public final double doubleValueSet(final SMutableObject rcvr, final double value,
-      @Exclusive @Cached(value = "createProfile()", inline = false) final IntValueProfile primMarkProfile,
+      @Exclusive @Cached(value = "createProfile()",
+          inline = false) final IntValueProfile primMarkProfile,
       @Cached("rcvr.getObjectLayout()") final ObjectLayout cachedLayout,
       @Cached("getDoubleAccessor(cachedLayout)") final AbstractPrimitiveAccessor accessor) {
     accessor.write(rcvr, value);
@@ -169,7 +174,8 @@ public abstract class InitializerFieldWrite extends ExprWithTagsNode {
           "accessor.isPrimitiveSet(rcvr, primMarkProfile)"},
       limit = "LIMIT")
   public final double doubleValueSet(final SImmutableObject rcvr, final double value,
-      @Exclusive @Cached(value = "createProfile()", inline = false) final IntValueProfile primMarkProfile,
+      @Exclusive @Cached(value = "createProfile()",
+          inline = false) final IntValueProfile primMarkProfile,
       @Cached("rcvr.getObjectLayout()") final ObjectLayout cachedLayout,
       @Cached("getDoubleAccessor(cachedLayout)") final AbstractPrimitiveAccessor accessor) {
     accessor.write(rcvr, value);
@@ -183,7 +189,8 @@ public abstract class InitializerFieldWrite extends ExprWithTagsNode {
       replaces = "doubleValueSet",
       limit = "LIMIT")
   public final double doubleValueSetOrUnset(final SMutableObject rcvr, final double value,
-      @Exclusive @Cached(value = "createProfile()", inline = false) final IntValueProfile primMarkProfile,
+      @Exclusive @Cached(value = "createProfile()",
+          inline = false) final IntValueProfile primMarkProfile,
       @Cached("rcvr.getObjectLayout()") final ObjectLayout cachedLayout,
       @Cached("getDoubleAccessor(cachedLayout)") final AbstractPrimitiveAccessor accessor) {
     accessor.write(rcvr, value);
@@ -198,7 +205,8 @@ public abstract class InitializerFieldWrite extends ExprWithTagsNode {
       replaces = "doubleValueSet",
       limit = "LIMIT")
   public final double doubleValueSetOrUnset(final SImmutableObject rcvr, final double value,
-      @Exclusive @Cached(value = "createProfile()", inline = false) final IntValueProfile primMarkProfile,
+      @Exclusive @Cached(value = "createProfile()",
+          inline = false) final IntValueProfile primMarkProfile,
       @Cached("rcvr.getObjectLayout()") final ObjectLayout cachedLayout,
       @Cached("getDoubleAccessor(cachedLayout)") final AbstractPrimitiveAccessor accessor) {
     accessor.write(rcvr, value);

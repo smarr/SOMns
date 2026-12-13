@@ -75,7 +75,8 @@ public abstract class InstantiationNode extends Node {
 
     public abstract SClass execute(SObjectWithClass outerObj, Object superclassAndMixins);
 
-    @Specialization(limit = "3", guards = {"sameSuperAndMixins(superclassAndMixins, cachedSuperMixins)"})
+    @Specialization(limit = "3",
+        guards = {"sameSuperAndMixins(superclassAndMixins, cachedSuperMixins)"})
     public SClass instantiateClass(final SObjectWithClass outerObj,
         final Object superclassAndMixins,
         @Cached("superclassAndMixins") final Object cachedSuperMixins,
@@ -108,7 +109,8 @@ public abstract class InstantiationNode extends Node {
     public abstract SClass execute(SObjectWithClass outerObj, Object superclassAndMixins,
         MaterializedFrame frame);
 
-    @Specialization(limit = "3", guards = {"sameSuperAndMixins(superclassAndMixins, cachedSuperMixins)"})
+    @Specialization(limit = "3",
+        guards = {"sameSuperAndMixins(superclassAndMixins, cachedSuperMixins)"})
     public SClass instantiateClass(final SObjectWithClass outerObj,
         final Object superclassAndMixins, final MaterializedFrame frame,
         @Cached("superclassAndMixins") final Object cachedSuperMixins,

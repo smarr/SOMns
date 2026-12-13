@@ -159,7 +159,7 @@ public class TracingActors {
 
     private final TraceParser traceParser;
 
-    private static final Map<Long, ActorReference> ACTORS = new HashMap<>();
+    private static final Map<Long, ActorReference>   ACTORS           = new HashMap<>();
     private static final ReferenceQueue<ReplayActor> COLLECTED_ACTORS = new ReferenceQueue<>();
 
     private static final class ActorReference extends WeakReference<ReplayActor> {

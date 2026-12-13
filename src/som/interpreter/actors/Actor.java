@@ -314,7 +314,8 @@ public class Actor implements Activity {
   }
 
   @TruffleBoundary
-  @SuppressWarnings("removal") // A rejected submission can occur during shutdown and must unwind past Truffle probes.
+  // A rejected submission can occur during shutdown and must unwind past Truffle probes.
+  @SuppressWarnings("removal")
   protected void execute(final ForkJoinPool actorPool) {
     try {
       actorPool.execute(executor);

@@ -305,7 +305,8 @@ public final class VM {
    *
    * @param errorCode to be returned as exit code from the program
    */
-  @SuppressWarnings("removal") // Truffle probes treat ThreadDeath as an immediate end to guest execution.
+  // Truffle probes treat ThreadDeath as an immediate end to guest execution.
+  @SuppressWarnings("removal")
   public void requestExit(final int errorCode) {
     TruffleCompiler.transferToInterpreter("exit");
     lastExitCode = errorCode;

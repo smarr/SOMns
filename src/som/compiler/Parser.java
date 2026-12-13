@@ -182,13 +182,12 @@ public class Parser {
     private final int startIndex;
 
     // Retain the Truffle source for location information.
-    @SuppressWarnings("serial")
-    private final Source source;
-    private final String text;
-    private final String rawBuffer;
-    private final String fileName;
-    private final Symbol expected;
-    private final Symbol found;
+    @SuppressWarnings("serial") private final Source source;
+    private final String                             text;
+    private final String                             rawBuffer;
+    private final String                             fileName;
+    private final Symbol                             expected;
+    private final Symbol                             found;
 
     ParseError(final String message, final Symbol expected, final Parser parser) {
       this(message, expected, parser.sym, parser.source, parser.getStartIndex(),

@@ -64,7 +64,8 @@ public abstract class BlockDispatchNode extends Node {
 
   @Specialization(replaces = "activateCachedBlock")
   public Object activateBlock(final Object[] arguments,
-      @Cached(value = "createIndirectCall()", neverDefault = true) final IndirectCallNode indirect) {
+      @Cached(value = "createIndirectCall()",
+          neverDefault = true) final IndirectCallNode indirect) {
     return indirect.call(getCallTarget(arguments), arguments);
   }
 

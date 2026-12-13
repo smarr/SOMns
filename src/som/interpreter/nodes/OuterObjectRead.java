@@ -159,7 +159,8 @@ public abstract class OuterObjectRead
     return current.getInstanceFactory() == factory;
   }
 
-  @Specialization(limit = "3", guards = {"isSameEnclosingGroup(receiver, superclassIdx, factory)"},
+  @Specialization(limit = "3",
+      guards = {"isSameEnclosingGroup(receiver, superclassIdx, factory)"},
       replaces = "doForFurtherOuter")
   public final Object fixedLookup(final SObjectWithClass receiver,
       @Cached("getIdx(receiver)") final int superclassIdx,

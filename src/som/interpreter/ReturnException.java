@@ -27,10 +27,8 @@ import com.oracle.truffle.api.nodes.ControlFlowException;
 public final class ReturnException extends ControlFlowException {
 
   // Non-local returns carry live guest state.
-  @SuppressWarnings("serial")
-  private final Object             result;
-  @SuppressWarnings("serial")
-  private final FrameOnStackMarker target;
+  @SuppressWarnings("serial") private final Object             result;
+  @SuppressWarnings("serial") private final FrameOnStackMarker target;
 
   public ReturnException(final Object result, final FrameOnStackMarker target) {
     this.result = result;

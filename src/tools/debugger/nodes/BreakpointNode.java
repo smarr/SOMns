@@ -22,13 +22,15 @@ public abstract class BreakpointNode extends AbstractBreakpointNode {
 
   @Specialization(assumptions = "bpUnchanged", guards = "!breakpoint.guardedEnabled()")
   public final boolean breakpointDisabled(
-      @Exclusive @Cached(value = "breakpoint.getAssumption()", neverDefault = true) final Assumption bpUnchanged) {
+      @Exclusive @Cached(value = "breakpoint.getAssumption()",
+          neverDefault = true) final Assumption bpUnchanged) {
     return breakpoint.getSteppingType().isSet();
   }
 
   @Specialization(assumptions = "bpUnchanged", guards = "breakpoint.guardedEnabled()")
   public final boolean breakpointEnabled(
-      @Exclusive @Cached(value = "breakpoint.getAssumption()", neverDefault = true) final Assumption bpUnchanged) {
+      @Exclusive @Cached(value = "breakpoint.getAssumption()",
+          neverDefault = true) final Assumption bpUnchanged) {
     return true;
   }
 }

@@ -61,7 +61,8 @@ public abstract class IfMessageNode extends BinaryComplexOperation {
 
   @Specialization(replaces = "cachedBlock")
   public final Object fallback(final boolean rcvr, final SBlock arg,
-      @Cached(value = "createIndirect()", neverDefault = true) final IndirectCallNode callNode) {
+      @Cached(value = "createIndirect()",
+          neverDefault = true) final IndirectCallNode callNode) {
     if (condProf.profile(rcvr == expected)) {
       return callNode.call(arg.getMethod().getCallTarget(), new Object[] {arg});
     } else {

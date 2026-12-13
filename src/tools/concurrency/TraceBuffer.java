@@ -26,9 +26,9 @@ public abstract class TraceBuffer {
   // Existing traces use the recording machine's native byte order.
   private static final VarHandle SHORTS =
       MethodHandles.byteArrayViewVarHandle(short[].class, ByteOrder.nativeOrder());
-  private static final VarHandle INTS =
+  private static final VarHandle INTS   =
       MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.nativeOrder());
-  private static final VarHandle LONGS =
+  private static final VarHandle LONGS  =
       MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.nativeOrder());
 
   public static void putInt(final byte[] bytes, final int index, final int value) {
