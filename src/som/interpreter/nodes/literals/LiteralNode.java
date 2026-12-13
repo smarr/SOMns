@@ -26,8 +26,6 @@ import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.instrumentation.GenerateWrapper;
 import com.oracle.truffle.api.instrumentation.ProbeNode;
 import com.oracle.truffle.api.instrumentation.Tag;
-import com.oracle.truffle.api.nodes.NodeCost;
-import com.oracle.truffle.api.nodes.NodeInfo;
 
 import bd.inlining.nodes.Inlinable;
 import bd.primitives.nodes.PreevaluatedExpression;
@@ -37,7 +35,6 @@ import som.interpreter.nodes.nary.ExprWithTagsNode;
 import tools.debugger.Tags.LiteralTag;
 
 
-@NodeInfo(cost = NodeCost.NONE)
 @GenerateWrapper
 public abstract class LiteralNode extends ExprWithTagsNode
     implements PreevaluatedExpression, Inlinable<MethodBuilder> {

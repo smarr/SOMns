@@ -90,7 +90,7 @@ public class SomPolyglotTests {
     assertTrue(sampler.isCollecting());
     assertTrue(sampler.hasData());
     Collection<ProfilerNode<Payload>> samples =
-        sampler.getData().values().iterator().next()
+        sampler.getDataList().getFirst()
                .getThreadData().values().iterator().next();
     assertTrue(samples.iterator().next().getRootName().contains(">>#"));
   }

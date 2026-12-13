@@ -1,7 +1,6 @@
 package tools.dym.nodes;
 
 import com.oracle.truffle.api.frame.VirtualFrame;
-import com.oracle.truffle.api.nodes.NodeCost;
 
 import tools.dym.DynamicMetrics;
 import tools.dym.profiles.InvocationProfile;
@@ -36,10 +35,5 @@ public class InvocationProfilingNode extends CountingNode<InvocationProfile> {
   @Override
   protected void onReturnExceptional(final VirtualFrame frame, final Throwable e) {
     meter.leaveMethod();
-  }
-
-  @Override
-  public NodeCost getCost() {
-    return NodeCost.NONE;
   }
 }

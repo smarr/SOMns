@@ -8,7 +8,6 @@ import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.dsl.GenerateNodeFactory;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.frame.VirtualFrame;
-import com.oracle.truffle.api.nodes.NodeCost;
 import com.oracle.truffle.api.source.SourceSection;
 
 import bd.primitives.Primitive;
@@ -109,11 +108,6 @@ public abstract class MirrorPrims {
     public final Object doPerform(final VirtualFrame frame, final Object rcvr,
         final SSymbol selector, final SArray argsArr) {
       return dispatch.executeDispatch(frame, rcvr, selector, argsArr);
-    }
-
-    @Override
-    public NodeCost getCost() {
-      return dispatch.getCost();
     }
   }
 

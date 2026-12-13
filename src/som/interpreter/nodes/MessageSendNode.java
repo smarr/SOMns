@@ -15,7 +15,6 @@ import com.oracle.truffle.api.instrumentation.StandardTags.CallTag;
 import com.oracle.truffle.api.instrumentation.Tag;
 import com.oracle.truffle.api.nodes.ExplodeLoop;
 import com.oracle.truffle.api.nodes.Node;
-import com.oracle.truffle.api.nodes.NodeCost;
 import com.oracle.truffle.api.source.SourceSection;
 
 import bd.primitives.Specializer;
@@ -28,7 +27,6 @@ import som.interpreter.Invokable;
 import som.interpreter.TruffleCompiler;
 import som.interpreter.actors.ReceivedMessage;
 import som.interpreter.nodes.dispatch.AbstractDispatchNode;
-import som.interpreter.nodes.dispatch.DispatchChain.Cost;
 import som.interpreter.nodes.dispatch.UninitializedDispatchNode;
 import som.interpreter.nodes.nary.EagerPrimitiveNode;
 import som.interpreter.nodes.nary.EagerlySpecializableNode;
@@ -391,11 +389,6 @@ public final class MessageSendNode {
       }
 
       return "GMsgSend(" + selector.getString() + file + ")";
-    }
-
-    @Override
-    public NodeCost getCost() {
-      return Cost.getCost(dispatchNode);
     }
 
     @Override

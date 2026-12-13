@@ -20,9 +20,10 @@ public class VmSettings {
     }
 
     try {
-      Class<?> clazz = Class.forName(className);
-      return (Settings) clazz.newInstance();
-    } catch (ClassNotFoundException | InstantiationException | IllegalAccessException e) {
+      Class<? extends Settings> clazz =
+          Class.forName(className).asSubclass(Settings.class);
+      return clazz.getDeclaredConstructor().newInstance();
+    } catch (ReflectiveOperationException e) {
       // Checkstyle: stop
       System.err.println("[BlackDiamonds] Could not load settings class: " + className);
       e.printStackTrace();
