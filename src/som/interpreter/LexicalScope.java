@@ -343,7 +343,6 @@ public abstract class LexicalScope {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Variable[] getVariables() {
       assert variables != null;
       return variables;

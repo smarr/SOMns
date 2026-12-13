@@ -28,13 +28,10 @@ public class ActivityJoin {
     @Child protected UnaryExpressionNode haltNode;
 
     @Override
-    @SuppressWarnings("unchecked")
-    public final JoinPrim initialize(final SourceSection source) {
-      super.initialize(source);
+    protected void onInitialize(final SourceSection source) {
       if (VmSettings.TRUFFLE_DEBUGGER_ENABLED) {
         haltNode = insert(SuspendExecutionNodeGen.create(0, null).initialize(source));
       }
-      return this;
     }
 
     @TruffleBoundary

@@ -71,12 +71,9 @@ public abstract class AtPutPrim extends TernaryExpressionNode {
   @Child protected ExceptionSignalingNode indexOutOfBounds;
 
   @Override
-  @SuppressWarnings("unchecked")
-  public AtPutPrim initialize(final SourceSection sourceSection) {
-    super.initialize(sourceSection);
+  protected void onInitialize(final SourceSection sourceSection) {
     indexOutOfBounds = insert(ExceptionSignalingNode.createNode(KernelObj.kernel,
         Symbols.IndexOutOfBounds, Symbols.SIGNAL_WITH_IDX, sourceSection));
-    return this;
   }
 
   @Override

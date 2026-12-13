@@ -51,11 +51,8 @@ public abstract class NewImmutableArrayNode extends TernaryExpressionNode {
   @Child protected ExceptionSignalingNode notAValue;
 
   @Override
-  @SuppressWarnings("unchecked")
-  public NewImmutableArrayNode initialize(final SourceSection sourceSection) {
-    super.initialize(sourceSection);
+  protected void onInitialize(final SourceSection sourceSection) {
     notAValue = insert(ExceptionSignalingNode.createNotAValueNode(sourceSection));
-    return this;
   }
 
   public static boolean isValueArrayClass(final SClass valueArrayClass) {

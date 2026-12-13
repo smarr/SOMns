@@ -14,9 +14,9 @@ public abstract class ExprNode extends Node implements WithSource {
 
   @Override
   @SuppressWarnings("unchecked")
-  public ExprNode initialize(final SourceSection sourceSection) {
+  public <T extends Node> T initialize(final SourceSection sourceSection) {
     this.sourceSection = sourceSection;
-    return this;
+    return (T) this;
   }
 
   @Override

@@ -3,7 +3,6 @@ package bd.inlining;
 public class TScope implements Scope<TScope, Void> {
 
   @Override
-  @SuppressWarnings("unchecked")
   public Variable<?>[] getVariables() {
     return null;
   }

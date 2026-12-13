@@ -60,11 +60,8 @@ public abstract class AbstractPromiseResolutionNode extends QuaternaryExpression
   }
 
   @Override
-  @SuppressWarnings("unchecked")
-  public AbstractPromiseResolutionNode initialize(final SourceSection sourceSection) {
-    super.initialize(sourceSection);
+  protected void onInitialize(final SourceSection sourceSection) {
     haltNode.initialize(sourceSection);
-    return this;
   }
 
   public abstract Object executeEvaluated(VirtualFrame frame,

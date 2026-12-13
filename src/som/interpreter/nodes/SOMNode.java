@@ -47,12 +47,15 @@ public abstract class SOMNode extends Node implements ScopeReference, WithSource
 
   @Override
   @SuppressWarnings("unchecked")
-  public <T extends Node> T initialize(final SourceSection sourceSection) {
+  public final <T extends Node> T initialize(final SourceSection sourceSection) {
     assert sourceSection != null;
     assert this.sourceSection == null : "sourceSection should only be set once";
     this.sourceSection = sourceSection;
+    onInitialize(sourceSection);
     return (T) this;
   }
+
+  protected void onInitialize(final SourceSection sourceSection) {}
 
   @Override
   public SourceSection getSourceSection() {

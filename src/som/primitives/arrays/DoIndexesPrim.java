@@ -27,12 +27,9 @@ public abstract class DoIndexesPrim extends BinaryComplexOperation {
   // TODO: tag properly, this is a loop, but without array access
 
   @Override
-  @SuppressWarnings("unchecked")
-  public DoIndexesPrim initialize(final SourceSection sourceSection) {
-    super.initialize(sourceSection);
+  protected void onInitialize(final SourceSection sourceSection) {
     length = SizeAndLengthPrimFactory.create(null);
     length.initialize(sourceSection);
-    return this;
   }
 
   @Specialization

@@ -20,12 +20,9 @@ public abstract class EagerResolvePromiseNode extends BinaryExpressionNode
   @Child protected AbstractPromiseResolutionNode resolve;
 
   @Override
-  @SuppressWarnings("unchecked")
-  public EagerResolvePromiseNode initialize(final SourceSection sourceSection) {
-    super.initialize(sourceSection);
+  protected void onInitialize(final SourceSection sourceSection) {
     resolve = ResolvePromiseNodeFactory.create(null, null, null, null);
     resolve.initialize(sourceSection);
-    return this;
   }
 
   @Override

@@ -95,11 +95,8 @@ public abstract class IsValueCheckNode extends UnaryExpressionNode {
     @Child protected ExceptionSignalingNode notAValue;
 
     @Override
-    @SuppressWarnings("unchecked")
-    public ValueCheckNode initialize(final SourceSection sourceSection) {
-      super.initialize(sourceSection);
+    protected void onInitialize(final SourceSection sourceSection) {
       notAValue = insert(ExceptionSignalingNode.createNotAValueNode(sourceSection));
-      return this;
     }
 
     protected FieldTester createTester(final ObjectLayout objectLayout) {

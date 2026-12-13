@@ -75,12 +75,9 @@ public abstract class MirrorPrims {
     @Child protected AbstractSymbolDispatch dispatch;
 
     @Override
-    @SuppressWarnings("unchecked")
-    public PerformPrim initialize(final SourceSection sourceSection) {
-      assert sourceSection != null;
-      super.initialize(sourceSection);
+    protected void onInitialize(final SourceSection sourceSection) {
       dispatch = AbstractSymbolDispatchNodeGen.create(sourceSection);
-      return this;
+
     }
 
     @Specialization
@@ -96,12 +93,9 @@ public abstract class MirrorPrims {
     @Child protected AbstractSymbolDispatch dispatch;
 
     @Override
-    @SuppressWarnings("unchecked")
-    public PerformWithArgumentsPrim initialize(final SourceSection sourceSection) {
-      assert sourceSection != null;
-      super.initialize(sourceSection);
+    protected void onInitialize(final SourceSection sourceSection) {
       dispatch = AbstractSymbolDispatchNodeGen.create(sourceSection);
-      return this;
+
     }
 
     @Specialization

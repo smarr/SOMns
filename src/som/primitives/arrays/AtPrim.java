@@ -68,12 +68,9 @@ public abstract class AtPrim extends BinaryBasicOperation {
   public abstract Object execute(VirtualFrame frame, SArray array, long index);
 
   @Override
-  @SuppressWarnings("unchecked")
-  public AtPrim initialize(final SourceSection sourceSection) {
-    super.initialize(sourceSection);
+  protected void onInitialize(final SourceSection sourceSection) {
     indexOutOfBounds = insert(ExceptionSignalingNode.createNode(KernelObj.kernel,
         Symbols.IndexOutOfBounds, Symbols.SIGNAL_WITH_IDX, sourceSection));
-    return this;
   }
 
   @Override
